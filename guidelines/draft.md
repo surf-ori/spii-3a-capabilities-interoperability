@@ -57,8 +57,9 @@ Access is not a guideline of its own here, but runs through all three (see secti
   data, research software, semantic objects, collections. See the
   [research object types](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/)
   of SPII 2A.
-- **Research activity.** A place on the SPII research landscape (2A): the MaLDReTH stages, read for
-  research objects, plus Discover, Communicate, Evaluate & Monitor and Maintain.
+- **Research activity.** A stage on the SPII research landscape (2A): the twelve MaLDReTH stages, read
+  for research objects, plus Assessment. Under each stage sit tool classes from PRISM, the earlier SPII
+  activities (such as Review under Publish) and the EOSC service classification.
 - **Interaction.** An exchange between a source tool and a target tool, of a given interaction
   type, at a given stage of the lifecycle. This follows PRISM (MaLDReTH II), which records
   interactions between tool instances, peer to peer.
