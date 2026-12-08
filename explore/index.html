@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="3a">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interoperability guidelines explained</title>
+<meta name="description" content="An interactive explainer of the draft SPII Practical Interoperability Guidelines: example tools on the research landscape, the data contracts between them, and the three parts every tool needs: discovery, a service description and data contracts. With a guided tour.">
+<link rel="icon" type="image/svg+xml" href="https://surf-ori.github.io/spii-design-system/assets/favicon.svg">
+<link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
+<script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
+<style>
+  :root {
+    --bg: #f6f4ec; --surface: #ffffff; --text: #161f18; --muted: #4d5850; --border: #d9d4c3;
+    --land-m: #1f5c43; --land-cycle: #2a7a55; --land-spii: #52247D; --accent: var(--spii-3a-ink, #1F86C1);
+    --on-accent: #ffffff; --chip: #ffffff; --warn: #9a5b00; --dim: .16;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #10140f; --surface: #161c15; --text: #eae7db; --muted: #9fad9f; --border: #2b342a;
+    --land-m: #59b98a; --land-cycle: #9fdcbc; --land-spii: #c4a3ea; --accent: var(--spii-3a-ink, #6cb8e6); --on-accent: #10140f; --chip: #1c231b; --warn: #e0a64a; } }
+  :root[data-theme="dark"] {
+    --bg: #10140f; --surface: #161c15; --text: #eae7db; --muted: #9fad9f; --border: #2b342a;
+    --land-m: #59b98a; --land-cycle: #9fdcbc; --land-spii: #c4a3ea; --accent: var(--spii-3a-ink, #6cb8e6); --on-accent: #10140f; --chip: #1c231b; --warn: #e0a64a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans, system-ui, sans-serif); line-height: 1.5; }
+  a { color: var(--accent); }
+  .x-page { max-width: 90rem; margin: 0 auto; padding: 2rem 16px 4rem; }
+  .x-head { display: grid; gap: .6rem; max-width: 56rem; }
+  .x-head .kicker { font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  .x-head h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.6rem); line-height: 1.1; }
+  .x-head p { margin: 0; color: var(--muted); font-size: 1.0625rem; }
+  .x-status { border-left: 4px solid var(--warn); background: var(--surface); padding: .6rem .85rem; font-size: .9rem; color: var(--text) !important; }
+  .x-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .4rem; }
+  .x-start { font: 700 1rem/1 var(--font-sans, sans-serif); padding: .8rem 1.3rem; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; display: inline-flex; gap: .5rem; align-items: center; }
+  .x-hint { color: var(--muted); font-size: .875rem; }
+  .x-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr); gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
+  @media (max-width: 900px) { .x-body { grid-template-columns: 1fr; } }
+  .x-frame { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; overflow: hidden; }
+  .x-frame svg.canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.6; font-family: var(--font-sans, system-ui, sans-serif); color: var(--text); }
+  .x-bar { display: flex; flex-wrap: wrap; gap: .4rem .9rem; padding: .6rem .75rem; border-top: 1px solid var(--border); font-size: .8125rem; color: var(--muted); align-items: center; }
+  .x-bar button { font: 600 .8125rem/1 var(--font-sans, sans-serif); padding: .4rem .65rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+  .x-side { position: sticky; top: 4.5rem; display: grid; gap: 1rem; }
+  .x-card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.1rem 1.2rem; }
+  .x-card h2 { margin: .2rem 0 .5rem; font-size: 1.25rem; line-height: 1.25; }
+  .x-card p { margin: .5rem 0; }
+  .x-card details { border-top: 1px solid var(--border); padding: .5rem 0 .2rem; margin-top: .5rem; }
+  .x-card summary { cursor: pointer; font-weight: 600; }
+  .x-card ul, .x-card ol { margin: .4rem 0; padding-left: 1.2rem; }
+  .x-card li { margin: .2rem 0; }
+  .x-card pre { font: .75rem/1.45 var(--font-mono, monospace); background: var(--bg); border: 1px solid var(--border); border-radius: .5rem; padding: .6rem .7rem; overflow-x: auto; white-space: pre; }
+  .x-muted { color: var(--muted); font-size: .875rem; }
+  .x-tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--border); margin: 0 .25rem .2rem 0; }
+  .x-ill { color: var(--warn); border-color: var(--warn); }
+  .x-link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  table.x-fields { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  table.x-fields th, table.x-fields td { text-align: left; vertical-align: top; padding: .3rem .35rem; border-bottom: 1px solid var(--border); }
+  table.x-fields th { color: var(--muted); font-weight: 600; width: 38%; }
+  /* tour panel (same as the 2A explainer) */
+  .t-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .t-count { font: 600 .8125rem var(--font-mono, monospace); color: var(--muted); }
+  .t-x, .t-nav button { font: 600 .875rem/1 var(--font-sans, sans-serif); padding: .55rem .8rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+  .t-nav .t-next { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .t-nav button:disabled { opacity: .4; cursor: default; }
+  .t-title { font-size: 1.35rem !important; }
+  .t-text p { margin: .45rem 0; }
+  .t-notes { margin-top: .75rem; padding: .6rem .75rem; border-left: 3px solid var(--accent); background: var(--bg); font-size: .875rem; }
+  .t-nav { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: 1rem; }
+  .t-dots { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .t-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+  .t-dots i.past { background: var(--muted); } .t-dots i.on { background: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .x-foot { margin-top: 2rem; color: var(--muted); font-size: .875rem; max-width: 62rem; }
+
+  /* the wheel from 2A, as the background of the story */
+  .w-band { fill-opacity: .07; transition: fill-opacity .5s; }
+  .w-label, .w-code, .w-slice > svg { opacity: 0; transition: opacity .5s; }
+  .w-label { font-size: 15px; font-weight: 700; } .w-code { font: 600 11px var(--font-mono, monospace); fill: #fff; }
+  .w-hub { fill: var(--surface); stroke: var(--border); stroke-width: 2; }
+  .w-hub-title { font-size: 19px; font-weight: 700; fill: var(--text); }
+  .w-object circle { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; } .w-object { color: var(--text); }
+  .w-subs, .w-persp, .w-chips { display: none; }
+  .w-objects { opacity: 0; transition: opacity .5s; }
+  svg.canvas[data-reveal~="wheel"] .w-band { fill-opacity: .55; }
+  svg.canvas[data-reveal~="wheel"] .w-label, svg.canvas[data-reveal~="wheel"] .w-code, svg.canvas[data-reveal~="wheel"] .w-slice > svg { opacity: 1; }
+  svg.canvas[data-reveal~="wheel"] .w-objects { opacity: 1; } svg.canvas[data-reveal~="wheel"] .w-hub-title { opacity: 0; }
+  svg.canvas[data-reveal~="quiet"] .w-band { fill-opacity: .22; }
+  svg.canvas[data-reveal~="quiet"] .w-label { opacity: .55; }
+  .w-slice { pointer-events: none; }
+  /* layers of this page */
+  .layer { opacity: 0; transition: opacity .6s; pointer-events: none; }
+  svg.canvas[data-reveal~="friction"] #scene-friction, svg.canvas[data-reveal~="seams"] #scene-seams,
+  svg.canvas[data-reveal~="tools"] #tools, svg.canvas[data-reveal~="journey"] #journey, svg.canvas[data-reveal~="contracts"] #contracts,
+  svg.canvas[data-reveal~="zoom"] #card, svg.canvas[data-reveal~="access"] #aai, svg.canvas[data-reveal~="coar"] #coar { opacity: 1; pointer-events: auto; }
+  .tool rect { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
+  .tool { cursor: pointer; outline: none; }
+  .tool:hover rect, .tool:focus-visible rect, .tool.is-selected rect { stroke-width: 5; fill: var(--bg); }
+  .tool .t-name { font-size: 20px; font-weight: 800; fill: var(--text); }
+  .tool .t-stage { font-size: 13px; font-weight: 600; fill: var(--muted); }
+  .tool .t-num { display: none; } svg.canvas[data-reveal~="journey"]:not([data-reveal~="contracts"]) .tool .t-num { display: inline; }
+  .t-num circle { fill: var(--text); } .t-num text { fill: var(--bg); font-size: 13px; font-weight: 800; }
+  .tool.example rect { stroke-dasharray: 7 5; }
+  .tool .t-parts { opacity: 0; transition: opacity .5s; } svg.canvas[data-reveal~="mesh"] .tool .t-parts { opacity: 1; }
+  .t-parts circle { stroke: var(--surface); stroke-width: 2; } .t-parts text { font-size: 10px; font-weight: 800; fill: #fff; }
+  #journey path { fill: none; stroke: var(--muted); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+  .contract path.c-line { fill: none; stroke: var(--accent); stroke-width: 3.5; }
+  .contract .c-arrow { fill: var(--accent); }
+  .contract .c-back { fill: var(--accent); opacity: 0; transition: opacity .5s; } svg.canvas[data-reveal~="mesh"] .contract .c-back { opacity: 1; }
+  .contract { cursor: pointer; outline: none; }
+  .contract .c-hit { fill: none; stroke: transparent; stroke-width: 26; }
+  .contract:hover path.c-line, .contract:focus-visible path.c-line, .contract.is-selected path.c-line { stroke-width: 6; }
+  .c-badge rect { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; } .c-badge path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .c-label { font-size: 15px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+  svg.canvas.has-focus .tool:not(.is-focus), svg.canvas.has-focus .contract:not(.is-focus) { opacity: var(--dim); }
+  #aai line { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 6; }
+  #aai circle.hub { fill: var(--surface); stroke: var(--muted); stroke-width: 2.5; }
+  #aai text { fill: var(--text); font-size: 14px; font-weight: 700; } #aai text.sub { font-size: 11.5px; font-weight: 600; fill: var(--muted); }
+  .env rect { fill: var(--surface); stroke: var(--warn); stroke-width: 2.5; } .env path { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linejoin: round; }
+  .env text { font-size: 13px; font-weight: 800; fill: var(--warn); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+  svg.canvas[data-reveal~="coar"] .contract[data-id="review"] .c-label, svg.canvas[data-reveal~="coar"] .contract[data-id="review"] .c-badge { opacity: 0; }
+  #coar path.back { fill: none; stroke: var(--warn); stroke-width: 3; stroke-dasharray: 8 6; }
+  #card .leader { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 6 6; fill: none; }
+  /* HTML inside the canvas (scenes and the tool card) */
+  .fo { font-family: var(--font-sans, system-ui, sans-serif); color: var(--text); font-size: 17px; line-height: 1.35; height: 100%; }
+  .fo h3 { margin: 0 0 .35em; font-size: 1.25em; }
+  .fo p { margin: .3em 0; }
+  .scene { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; height: 100%; padding: 22px 26px; background: var(--surface); border: 2px solid var(--border); border-radius: 24px; }
+  .scene .box { border: 3px solid var(--accent); border-radius: 18px; padding: 16px 18px; text-align: center; font-weight: 800; font-size: 1.15em; background: var(--bg); }
+  .scene .box small { display: block; font-weight: 600; font-size: .7em; color: var(--muted); }
+  .scene .mid { display: grid; gap: 8px; min-width: 330px; }
+  .pain, .gain { display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: .95em; }
+  .pain { border: 2px dashed var(--warn); color: var(--warn); }
+  .gain { border: 2px solid var(--accent); color: var(--text); background: var(--bg); }
+  .gain b { color: var(--accent); }
+  .pain svg, .gain svg { flex: none; }
+  .scene .title { grid-column: 1 / -1; text-align: center; font-weight: 800; color: var(--muted); font-size: .8em; letter-spacing: .08em; text-transform: uppercase; }
+  .tcard { height: 100%; background: var(--surface); border: 3px solid var(--accent); border-radius: 28px; padding: 22px 26px; display: grid; grid-template-rows: auto 1fr 1fr 1fr; gap: 14px; }
+  .tcard > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .tcard > header h3 { font-size: 1.6em; margin: 0; } .tcard > header span { color: var(--muted); font-size: .8em; font-weight: 600; }
+  .comp { border: 2px solid var(--border); border-radius: 18px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; cursor: pointer; transition: border-color .4s, background .4s, opacity .4s; }
+  .comp h4 { margin: 0 0 4px; font-size: 1.05em; } .comp h4 i { font-style: normal; color: var(--accent); }
+  .comp ul { margin: 0; padding-left: 1.1em; font-size: .85em; } .comp li { margin: 1px 0; }
+  .comp pre { margin: 0; font: 11.5px/1.4 var(--font-mono, monospace); background: var(--bg); border-radius: 10px; padding: 8px 10px; overflow: hidden; white-space: pre; color: var(--text); }
+  .comp .ill { font-size: .7em; font-weight: 700; color: var(--warn); text-transform: uppercase; letter-spacing: .06em; }
+  svg.canvas[data-reveal~="g1"] .comp:not([data-g="g1"]), svg.canvas[data-reveal~="g2"] .comp:not([data-g="g2"]), svg.canvas[data-reveal~="g3"] .comp:not([data-g="g3"]) { opacity: .3; }
+  svg.canvas[data-reveal~="g1"] .comp[data-g="g1"], svg.canvas[data-reveal~="g2"] .comp[data-g="g2"], svg.canvas[data-reveal~="g3"] .comp[data-g="g3"] { border-color: var(--accent); background: var(--bg); }
+  .comp:hover { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<main class="x-page">
+  <header class="x-head">
+    <p class="kicker">SPII 3A · Practical Interoperability Guidelines · explainer</p>
+    <h1>From tool to tool, without friction</h1>
+    <p>How the draft guidelines let research tools work together: every tool can be found, describes itself, and writes down what it exchanges in an open data contract. Take the tour, or click any tool, contract or part.</p>
+    <p class="x-status"><b>Draft 0.1, for discussion in the SPII working group.</b> Nothing here is agreed yet. The guidelines and this page were drafted with AI assistance (Claude). The tools are examples from PRISM (MaLDReTH II); the connections between them are illustrations, not existing contracts.</p>
+    <div class="x-actions">
+      <button type="button" class="x-start" id="x-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Start the tour</button>
+      <span class="x-hint">Arrow keys, space or a presenter clicker move through the steps; N shows the speaker notes; Esc ends the tour.</span>
+    </div>
+  </header>
+  <div class="x-body">
+    <div class="x-frame">
+      <svg class="canvas" id="canvas" viewBox="-760 -640 2520 1575" role="img" aria-labelledby="canvas-title">
+        <title id="canvas-title">Example research tools on the SPII research landscape, the data contracts between them, and the three parts of one tool</title>
+        <g id="wheel"></g>
+        <g id="scene-friction" class="layer"></g>
+        <g id="scene-seams" class="layer"></g>
+        <g id="journey" class="layer"></g>
+        <g id="aai" class="layer"></g>
+        <g id="contracts" class="layer"></g>
+        <g id="coar" class="layer"></g>
+        <g id="tools" class="layer"></g>
+        <g id="card" class="layer"></g>
+      </svg>
+      <div class="x-bar"><button type="button" id="x-all">Show everything</button><span>Tools: examples from PRISM (MaLDReTH II) · dashed: not from PRISM · <span style="color:var(--accent)">━</span> data contract (illustration)</span></div>
+    </div>
+    <aside class="x-side">
+      <div class="x-card" id="t-panel" hidden aria-live="polite"></div>
+      <div class="x-card" id="x-detail"><p class="x-muted">Loading the research landscape…</p></div>
+    </aside>
+  </div>
+  <p id="t-live" class="sr-only" aria-live="polite"></p>
+  <p class="x-foot">Read the full text: <a href="../guidelines/">draft guidelines</a> (<a href="../guidelines/draft.md">Markdown</a>). The wheel is the <a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/">SPII 2A research landscape</a>, read live from its <a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/">taxonomy</a>. Tools and tool categories: <a href="https://mal2-data-survey-cb27f6674f20.herokuapp.com/">PRISM</a> (MaLDReTH II). Feedback: the button at the bottom right.</p>
+</main>
+<script src="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/wheel.js"></script>
+<script src="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/tour.js"></script>
+<script>
+(function () {
+  "use strict";
+  var esc = SPIIWheel.esc, svg = document.getElementById("canvas");
+  var detail = document.getElementById("x-detail"), panel = document.getElementById("t-panel");
+  var OPTS = { cx: 0, cy: 0, r0: 150, r1: 360 };
+  var HOME = [-760, -640, 2520, 1575], WHEEL = [-1000, -590, 2144, 1340], ZOOM = [100, -600, 1840, 1150];
+  var TX = "https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/research-landscape";
+  var M, G, state = { reveal: "", focus: null };
+  var ILL = '<span class="x-tag x-ill">illustration</span>';
+
+  // ---------- example tools (PRISM, MaLDReTH II) ----------
+  var TOOLS = [
+    { id: "dmp", name: "DMP Online", slice: "plan", a: 0.094, r: 520, prism: "Plan · Data management planning (DMP)" },
+    { id: "rspace", name: "RSpace", slice: "process", a: 0.255, r: 545, prism: "Process · Electronic laboratory notebooks (ELNs)" },
+    { id: "jupyter", name: "Jupyter", slice: "process", a: 0.31, r: 650, prism: "Process · Scientific computing across all programming languages" },
+    { id: "dataverse", name: "Dataverse", slice: "store", a: 0.406, r: 560, prism: "Store · Data Repository" },
+    { id: "datacite", name: "DataCite Commons", slice: "publish", a: 0.455, r: 710, prism: "Publish · Metadata repository" },
+    { id: "review", name: "Review service", slice: "publish", a: 0.5, r: 555, example: true, prism: "Not from PRISM: an example of a review service (Review is part of Publish)" },
+    { id: "archivematica", name: "Archivematica", slice: "preserve", a: 0.565, r: 690, prism: "Preserve · Archive" }
+  ];
+  var JOURNEY = ["dmp", "rspace", "jupyter", "dataverse", "datacite", "review", "archivematica"];
+  var T = {}; TOOLS.forEach(function (t) { T[t.id] = t; });
+
+  // ---------- data contracts between them (illustrations) ----------
+  var C = [
+    { id: "madmp", from: "dmp", to: "dataverse", name: "machine-actionable DMP", bend: 1.25,
+      standard: "RDA DMP Common Standard for machine-actionable DMPs",
+      f: { "Research object type": "Research projects; Research data", "Interaction type (PRISM)": "Metadata Exchange", "From → to": "Plan → Store", "Format and schema": "JSON, following the RDA DMP Common Standard", "Endpoint": "https://dmp.example.org/api/…", "Access": "on behalf of the signed-in researcher (OpenID Connect / OAuth2), read", "Licence and terms": "the DMP service's terms of use", "Quality": "the fields the storage service needs are filled in", "Owner": "the DMP service's team" } },
+    { id: "deposit", from: "rspace", to: "dataverse", name: "dataset deposit", bend: 1.18,
+      standard: "RO-Crate (version 1.3.0): data and metadata in one package",
+      f: { "Research object type": "Research data", "Interaction type (PRISM)": "Data Exchange", "From → to": "Process → Store", "Format and schema": "an RO-Crate package", "Endpoint": "https://dataverse.example.org/api/…", "Access": "on behalf of the researcher, write to their own datasets", "Licence and terms": "the licence the researcher chose, carried in the package", "Quality": "the package is a valid RO-Crate", "Owner": "the repository's data team" } },
+    { id: "analysis", from: "dataverse", to: "jupyter", name: "data for analysis", bend: 1.3,
+      standard: "FAIR Signposting on the dataset's landing page, plus an ODCS data contract",
+      f: { "Research object type": "Research data", "Interaction type (PRISM)": "Data Exchange", "From → to": "Store → Process / Analyse", "Format and schema": "the files, found through Signposting item links; the schema in the contract", "Endpoint": "the dataset's landing page and https://dataverse.example.org/api", "Access": "open data: none; restricted data: the researcher's token, read", "Licence and terms": "the dataset's licence (its Signposting license link)", "Quality": "the latest published version; checksums match", "Owner": "the repository's data team" } },
+    { id: "doi", from: "dataverse", to: "datacite", name: "DOI metadata", bend: 1.32,
+      standard: "a DOI metadata record",
+      f: { "Research object type": "Research data", "Interaction type (PRISM)": "Metadata Exchange", "From → to": "Store → Publish", "Format and schema": "the DOI metadata record, schema named in the contract", "Endpoint": "the DOI registration API (named in the contract)", "Access": "the repository's own service account", "Licence and terms": "the metadata licence, stated in the contract", "Quality": "all required DOI metadata present", "Owner": "the repository's data team" } },
+    { id: "review", from: "dataverse", to: "review", name: "request review", bend: 1.12,
+      standard: "COAR Notify: Request Review, then Announce Review (W3C Linked Data Notifications)",
+      f: { "Research object type": "Research data, or a publication", "Interaction type (PRISM)": "Web Service", "From → to": "Publish → Review (part of Publish)", "Format and schema": "COAR Notify notifications", "Endpoint": "the review service's inbox (named in the contract)", "Access": "the reviewer signs in at the review service; the object is fetched by its Signposting links", "Licence and terms": "the object's licence", "Quality": "the review service answers with Accept or Reject", "Owner": "the review service's team" } },
+    { id: "preservation", from: "dataverse", to: "archivematica", name: "preservation package", bend: 1.2,
+      standard: "an archival package, its format named in the contract",
+      f: { "Research object type": "Research data", "Interaction type (PRISM)": "Data Exchange", "From → to": "Store → Preserve", "Format and schema": "an archival package (format named in the contract)", "Endpoint": "the archive's ingest endpoint (named in the contract)", "Access": "the repository's own service account", "Licence and terms": "as for the dataset", "Quality": "checksums verified on ingest", "Owner": "the archive's team" } }
+  ];
+  var CI = {}; C.forEach(function (c) { CI[c.id] = c; });
+
+  // ---------- the three parts of a tool (draft guidelines G1, G2, G3) ----------
+  var SN = {
+    g1: '{ "linkset": [ {\n  "anchor": "https://dataverse.example.org/api",\n  "service-desc": [ { "href": ".../openapi.json" } ],\n  "service-doc":  [ { "href": ".../api-guide" } ],\n  "service-meta": [ { "href": ".../api/info" } ]\n} ] }',
+    g1b: 'Link: <https://doi.org/10.1234/example>; rel="cite-as",\n      <…/metadata.jsonld>; rel="describedby",\n      <…/data.csv>; rel="item",\n      <…/licenses/by/4.0/>; rel="license",\n      <https://schema.org/Dataset>; rel="type",\n      <…/linkset.json>; rel="linkset"',
+    g2: '{ "id": "…", "service": {\n  "id": "…", "name": "Dataverse (example)",\n  "webpage": "https://dataverse.example.org",\n  "description": "…", "scientificDomains": ["…"],\n  "categories": ["…"], "targetUsers": ["…"],\n  "languageAvailabilities": ["en"],\n  "trl": "…", "orderType": "…" } }',
+    g3: 'apiVersion: v3.2.0\nkind: DataContract\nid: dataverse-data-for-analysis\nname: Data for analysis\nversion: 0.1.0\nstatus: draft\nservers:\n  - server: dataverse-api\n    type: api\n    location: https://dataverse.example.org/api\nroles:\n  - role: researcher\n    access: read\nteam:\n  name: Repository data team\ncustomProperties:\n  - property: researchObjectType\n    value: …/research-object-type#data\n  - property: interactionType\n    value: Data Exchange\n  - property: fromActivity\n    value: …/research-landscape#store\n  - property: toActivity\n    value: …/research-landscape#process'
+  };
+  var PARTS = {
+    g1: { title: "G1 · Discovery", short: "Others can find the tool's interfaces and partners, from its address alone.",
+      req: ["<b>G1.1 API catalogue (MUST)</b> at <code>/.well-known/api-catalog</code>: a Link Set (RFC 9264, RFC 9727) with per interface <code>service-doc</code>, <code>service-desc</code> and <code>service-meta</code>, as FAIRiCat does for repositories.",
+            "<b>G1.2 Service description (MUST)</b> at a stable address, linked with <code>describedby</code>.",
+            "<b>G1.3 Signposting on research objects (SHOULD)</b>: <code>cite-as</code>, <code>describedby</code>, <code>item</code>, <code>license</code>, <code>type</code>, <code>author</code>, and a <code>linkset</code> at level 2. A deep link replaces download and upload.",
+            "<b>G1.4 Interoperability partners (SHOULD)</b>: the data contracts it offers and consumes, with the tools at the other end.",
+            "<b>G1.5 Routing tables (MAY)</b>: harvest partners' catalogues; links become bi-directional; announce a new relation, for example with COAR Notify's Announce Relationship."],
+      open: "Which link relation points from one tool to a partner tool? Neither FAIR Signposting nor FAIRiCat has one." },
+    g2: { title: "G2 · Service description", short: "The tool describes itself once, in the format EOSC already uses.",
+      req: ["<b>G2.1 EOSC service profile (MUST)</b>: an EOSC Service Bundle (eosc-service-catalogues-specs v2.0.0) with the required fields id, name, webpage, description, scientific domains, categories, target users, language availabilities, TRL and order type.",
+            "<b>G2.2 Service classification (MUST)</b> with the EOSC SERVICE_CLASSIFICATION vocabulary, for example Storage Services or Publishing &amp; Discovery.",
+            "<b>G2.3 Place on the landscape (SHOULD)</b>: the research object types it serves and the research activities it supports, as 2A taxonomy ids.",
+            "<b>G2.4 Machine interfaces (SHOULD)</b>: the EOSC profile has no fields for them yet, so link the API catalogue and the data contracts.",
+            "<b>G2.5 Registration (SHOULD)</b> in the service catalogue of an EOSC Node, from which the EOSC EU Node harvests it."],
+      open: "Where do the SPII fields go in the EOSC profile, and which Dutch catalogue registers the services?" },
+    g3: { title: "G3 · Data contracts", short: "Every exchange is a written promise: what, in which format, where, with which access and licence.",
+      req: ["<b>G3.1 A contract per exchange (MUST)</b> in the Open Data Contract Standard (ODCS v3.2.0), linked from the API catalogue.",
+            "<b>G3.2 Contents (MUST)</b>: research object type, PRISM interaction type, activities before and after, format and schema, endpoint, access and rights, licence and terms, quality and freshness, owner, version and deprecation.",
+            "<b>G3.3 Consumer first (SHOULD)</b>: designed with the tools that use it.",
+            "<b>G3.4 Testable (SHOULD)</b>, for example with the Data Contract CLI.",
+            "<b>G3.5 Existing standards inside (SHOULD)</b>: the RDA DMP Common Standard, RO-Crate, COAR Notify."],
+      open: "ODCS is made for tabular data: does it fit a hand-over such as 'review this publication'? Which custom properties does SPII define?" }
+  };
+  var PRISM_TYPES = ["API Integration", "Data Exchange", "Metadata Exchange", "File Format Conversion", "Workflow Integration", "Plugin/Extension", "Direct Database Connection", "Web Service", "Command Line Interface", "Import/Export", "Other"];
+
+  // ---------- drawing ----------
+  function pos(t) { return G.polar(t.a, t.r); }
+  function bez(a, b, k) { var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return [a, [m[0] * k, m[1] * k], b]; }
+  function at(P, t) { var u = 1 - t; return [u * u * P[0][0] + 2 * u * t * P[1][0] + t * t * P[2][0], u * u * P[0][1] + 2 * u * t * P[1][1] + t * t * P[2][1]]; }
+  function tan(P, t) { var u = 1 - t; return Math.atan2(2 * u * (P[1][1] - P[0][1]) + 2 * t * (P[2][1] - P[1][1]), 2 * u * (P[1][0] - P[0][0]) + 2 * t * (P[2][0] - P[1][0])) * 180 / Math.PI; }
+  function d(P) { return "M" + P[0].join(",") + " Q" + P[1].join(",") + " " + P[2].join(","); }
+  function arrow(p, deg, cls) { return '<path class="' + cls + '" transform="translate(' + p[0].toFixed(1) + " " + p[1].toFixed(1) + ") rotate(" + deg.toFixed(1) + ')" d="M12,0 L-10,-10 L-10,10 Z"/>'; }
+  function badge(p) { return '<g class="c-badge" transform="translate(' + (p[0] - 15).toFixed(1) + " " + (p[1] - 19).toFixed(1) + ')"><rect width="30" height="38" rx="5"/><path d="M8,21 L13,28 L23,12"/></g>'; }
+  function toolW(t) { return Math.max(150, t.name.length * 12.4 + 40); }
+
+  function drawTools() {
+    var s = "";
+    TOOLS.forEach(function (t) {
+      var p = pos(t), w = toolW(t), n = JOURNEY.indexOf(t.id) + 1;
+      s += '<g class="tool' + (t.example ? " example" : "") + '" data-id="' + t.id + '" tabindex="0" role="button" aria-label="' + esc(t.name) + '" transform="translate(' + p[0].toFixed(1) + " " + p[1].toFixed(1) + ')">';
+      s += '<rect x="' + (-w / 2) + '" y="-34" width="' + w + '" height="68" rx="34"/>';
+      s += '<text class="t-name" text-anchor="middle" y="1">' + esc(t.name) + '</text><text class="t-stage" text-anchor="middle" y="21">' + esc(M.byId[t.slice].label) + (t.example ? " · example" : "") + "</text>";
+      s += '<g class="t-num" transform="translate(' + (-w / 2 + 4) + ' -26)"><circle r="14"/><text text-anchor="middle" y="5">' + n + "</text></g>";
+      s += '<g class="t-parts" transform="translate(' + (w / 2 - 8) + ' -28)">' + [["D", "#1F86C1"], ["S", "#7B3FB0"], ["C", "#1f5c43"]].map(function (x, k) { return '<g transform="translate(' + (k * 22 - 44) + ' 0)"><circle r="11" fill="' + x[1] + '"/><text text-anchor="middle" y="3.5">' + x[0] + "</text></g>"; }).join("") + "</g>";
+      s += "<title>" + esc(t.name + " · " + t.prism) + "</title></g>";
+    });
+    document.getElementById("tools").innerHTML = s;
+  }
+  function drawJourney() {
+    var pts = JOURNEY.map(function (id) { return pos(T[id]); }), s = "";
+    for (var i = 0; i < pts.length - 1; i++) s += '<path d="' + d(bez(pts[i], pts[i + 1], 1.12)) + '"/>';
+    document.getElementById("journey").innerHTML = s;
+  }
+  function drawContracts() {
+    var s = "";
+    C.forEach(function (c) {
+      var P = bez(pos(T[c.from]), pos(T[c.to]), c.bend), b = at(P, .5), lp = at(P, .5);
+      var ang = Math.atan2(b[1], b[0]), lx = lp[0] + Math.cos(ang) * 40, ly = lp[1] + Math.sin(ang) * 40;
+      s += '<g class="contract" data-id="' + c.id + '" tabindex="0" role="button" aria-label="Data contract: ' + esc(c.name) + '">';
+      s += '<path class="c-hit" d="' + d(P) + '"/><path class="c-line" d="' + d(P) + '"/>';
+      s += arrow(at(P, .74), tan(P, .74), "c-arrow") + arrow(at(P, .26), tan(P, .26) + 180, "c-back");
+      s += badge(b);
+      s += '<text class="c-label" x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="' + (Math.cos(ang) > .35 ? "start" : Math.cos(ang) < -.35 ? "end" : "middle") + '">' + esc(c.name) + "</text>";
+      s += "<title>" + esc("Data contract (illustration): " + c.name + " · " + T[c.from].name + " → " + T[c.to].name) + "</title></g>";
+    });
+    document.getElementById("contracts").innerHTML = s;
+  }
+  function drawAAI() {
+    var h = [860, -330], s = "";
+    TOOLS.forEach(function (t) { var p = pos(t); s += '<line x1="' + h[0] + '" y1="' + h[1] + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>'; });
+    s += '<circle class="hub" cx="' + h[0] + '" cy="' + h[1] + '" r="92"/>';
+    s += '<svg x="' + (h[0] - 16) + '" y="' + (h[1] - 70) + '" width="32" height="32" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>';
+    s += '<text x="' + h[0] + '" y="' + (h[1] - 2) + '" text-anchor="middle">Federated</text><text x="' + h[0] + '" y="' + (h[1] + 17) + '" text-anchor="middle">sign-in</text><text class="sub" x="' + h[0] + '" y="' + (h[1] + 40) + '" text-anchor="middle">OpenID Connect</text><text class="sub" x="' + h[0] + '" y="' + (h[1] + 56) + '" text-anchor="middle">OAuth2</text>';
+    document.getElementById("aai").innerHTML = s;
+  }
+  function env(p, label, dy) {
+    return '<g class="env" transform="translate(' + p[0].toFixed(1) + " " + p[1].toFixed(1) + ')"><rect x="-22" y="-15" width="44" height="30" rx="4"/><path d="M-22,-15 L0,4 L22,-15"/><text x="0" y="' + dy + '" text-anchor="middle">' + esc(label) + "</text></g>";
+  }
+  function drawCoar() {
+    var a = pos(T.dataverse), b = pos(T.review), P = bez(a, b, CI.review.bend), Q = bez(b, a, 0.86);
+    var s = '<path class="back" d="' + d(Q) + '"/>' + arrow(at(Q, .8), tan(Q, .8), "c-arrow-w") ;
+    s += env(at(P, .5), "Request Review", 42) + env(at(Q, .5), "Announce Review", -26);
+    document.getElementById("coar").innerHTML = s.replace('class="c-arrow-w"', 'class="c-arrow-w" fill="var(--warn)"');
+  }
+  function drawScenes() {
+    var I = {
+      down: '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v10M6 9.5l4 4 4-4M4 16.5h12" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      up: '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14V4M6 7.5l4-4 4 4M4 16.5h12" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      key: '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>',
+      form: '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3" width="13" height="14" rx="1.5"/><path d="M6.5 7h7M6.5 10.5h7M6.5 14h4" stroke-linecap="round"/></svg>',
+      ok: '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4.5 10.5l3.5 3.5 7.5-8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    var fo = function (inner) { return '<foreignObject x="-640" y="-990" width="1280" height="320"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">' + inner + "</div></foreignObject>"; };
+    document.getElementById("scene-friction").innerHTML = fo('<div class="scene"><div class="title">Today: every seam between two tools costs work</div><div class="box">DMP Online<small>the plan is ready</small></div><div class="mid"><div class="pain">' + I.down + "Download the plan to a laptop</div><div class=\"pain\">" + I.up + "Upload it to the next tool</div><div class=\"pain\">" + I.key + "Sign in again</div><div class=\"pain\">" + I.form + 'Type the same metadata again</div></div><div class="box">Dataverse<small>storage for the data</small></div></div>');
+    document.getElementById("scene-seams").innerHTML = fo('<div class="scene"><div class="title">The aim: three things carry over at every seam</div><div class="box">DMP Online<small>Plan</small></div><div class="mid"><div class="gain">' + I.ok + "<span><b>The researcher</b> goes straight on to the next tool</span></div><div class=\"gain\">" + I.ok + "<span><b>Access</b>: still signed in, with the rights needed</span></div><div class=\"gain\">" + I.ok + '<span><b>The research object and its metadata</b> come along, by reference</span></div></div><div class="box">Dataverse<small>Store</small></div></div>');
+  }
+  function drawCard() {
+    var dv = pos(T.dataverse), x = 860, y = -560, w = 840, h = 1100;
+    var comp = function (g, extra) { var P = PARTS[g]; return '<div class="comp" data-g="' + g + '" role="button" tabindex="0"><div><h4><i>' + P.title.split(" · ")[0] + "</i> · " + esc(P.title.split(" · ")[1]) + "</h4><p style=\"font-size:.85em;margin:0 0 6px\">" + esc(P.short) + "</p>" + extra + '</div><div><span class="ill">Illustrative</span><pre>' + esc(SN[g]) + "</pre></div></div>"; };
+    var s = '<path class="leader" d="M' + (dv[0] + 70).toFixed(1) + "," + dv[1].toFixed(1) + " C" + (x - 120) + "," + dv[1].toFixed(1) + " " + (x - 140) + "," + (y + h / 2) + " " + x + "," + (y + h / 2) + '"/>';
+    s += '<foreignObject x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"><div xmlns="http://www.w3.org/1999/xhtml" class="fo"><div class="tcard"><header><h3>Inside one tool: Dataverse</h3><span>every tool in the network has these three parts</span></header>' +
+      comp("g1", "<ul><li><code>/.well-known/api-catalog</code>: its interfaces</li><li>Signposting links on every landing page</li><li>links to partner tools and contracts</li></ul>") +
+      comp("g2", "<ul><li>an EOSC Service Bundle</li><li>classified with SERVICE_CLASSIFICATION</li><li>its place on the SPII landscape: research object types and activities</li></ul>") +
+      comp("g3", "<ul><li>one contract per exchange, in ODCS v3.2.0</li><li>with the SPII fields: research object type, interaction type, activities</li><li>owned by a named team</li></ul>") +
+      "</div></div></foreignObject>";
+    document.getElementById("card").innerHTML = s;
+  }
+
+  // ---------- state ----------
+  function apply() {
+    svg.setAttribute("data-reveal", state.reveal);
+    var f = state.focus;
+    svg.classList.toggle("has-focus", !!f);
+    svg.querySelectorAll(".tool").forEach(function (g) { g.classList.toggle("is-focus", !!f && f.indexOf(g.dataset.id) >= 0); g.classList.toggle("is-selected", state.sel === "t:" + g.dataset.id); });
+    svg.querySelectorAll(".contract").forEach(function (g) { g.classList.toggle("is-focus", !!f && f.indexOf("c:" + g.dataset.id) >= 0); g.classList.toggle("is-selected", state.sel === "c:" + g.dataset.id); });
+  }
+  var ALL = "wheel quiet tools contracts zoom mesh";
+
+  // ---------- details (progressive disclosure) ----------
+  function first(s) { var m = String(s).match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : s; }
+  function showTool(id) {
+    var t = T[id], sl = M.byId[t.slice]; state.sel = "t:" + id; apply();
+    var out = C.filter(function (c) { return c.from === id; }), inn = C.filter(function (c) { return c.to === id; });
+    var li = function (c, dir) { return '<li><button type="button" class="x-link" data-contract="' + c.id + '">' + esc(c.name) + "</button> " + dir + " " + esc(T[dir === "to" ? c.to : c.from].name) + "</li>"; };
+    var h = "<h2>" + esc(t.name) + "</h2><p>" + (t.example ? '<span class="x-tag x-ill">example, not from PRISM</span>' : '<span class="x-tag">PRISM example tool</span>') + '<span class="x-tag">' + esc(sl.label) + "</span></p>";
+    h += '<p class="x-muted">' + esc(t.prism) + "</p>";
+    h += "<details open><summary>Data contracts in this illustration</summary><ul>" + out.map(function (c) { return li(c, "to"); }).join("") + inn.map(function (c) { return li(c, "from"); }).join("") + "</ul></details>";
+    h += "<details><summary>Where it sits: " + esc(sl.label) + "</summary><p>" + esc(first(sl.def)) + "</p></details>";
+    h += "<details><summary>Its three parts</summary><p>Like every tool in the network: <b>discovery</b> (G1), a <b>service description</b> (G2) and <b>data contracts</b> (G3).</p>" + (id === "dataverse" ? '<p><button type="button" class="x-link" data-zoom="1">Zoom in on Dataverse</button></p>' : '<p class="x-muted">The tour zooms in on Dataverse as the example.</p>') + "</details>";
+    detail.innerHTML = h;
+  }
+  function showContract(id) {
+    var c = CI[id]; state.sel = "c:" + id; apply();
+    var h = '<p class="x-muted" style="margin:0">Data contract</p><h2>' + esc(c.name) + "</h2><p>" + esc(T[c.from].name) + " → " + esc(T[c.to].name) + "</p><p><b>Builds on:</b> " + esc(c.standard) + "</p>";
+    h += "<details open><summary>What the contract states " + ILL + '</summary><table class="x-fields"><tbody>' + Object.keys(c.f).map(function (k) { return "<tr><th>" + esc(k) + "</th><td>" + esc(c.f[k]) + "</td></tr>"; }).join("") + "</tbody></table></details>";
+    h += '<details><summary>How it is written down (G3)</summary><p>In the <b>Open Data Contract Standard</b> (ODCS v3.2.0), published by the tool that delivers and linked from its API catalogue. The SPII fields go in <code>customProperties</code> (to be agreed).</p><pre>' + esc(SN.g3) + "</pre></details>";
+    h += "<details><summary>The 11 interaction types of PRISM</summary><p class=\"x-muted\">" + PRISM_TYPES.map(esc).join(" · ") + "</p></details>";
+    detail.innerHTML = h;
+  }
+  function showPart(g) {
+    var P = PARTS[g];
+    var h = "<h2>" + esc(P.title) + "</h2><p>" + esc(P.short) + "</p><details open><summary>Requirements in the draft</summary><ul>" + P.req.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></details>";
+    h += "<details><summary>Example " + ILL + "</summary><pre>" + esc(SN[g]) + "</pre>" + (g === "g1" ? "<p class=\"x-muted\">And on a dataset's landing page (HTTP Link header):</p><pre>" + esc(SN.g1b) + "</pre>" : "") + "</details>";
+    h += '<details><summary>Open question</summary><p class="x-muted">' + esc(P.open) + "</p></details>";
+    detail.innerHTML = h;
+  }
+  function intro() {
+    detail.innerHTML = '<h2>Explore</h2><p>Click a tool for its contracts, a contract line for what it states, or a part of the Dataverse card for the requirements behind it.</p><p class="x-muted">' + TOOLS.length + " example tools, " + C.length + ' data contracts (illustrations). <a href="../guidelines/">Read the draft guidelines</a>.</p>';
+  }
+
+  // ---------- the tour ----------
+  var box = function (ids, pad) {
+    var pts = ids.map(function (id) { return pos(T[id]); }), xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    pad = pad || 230; var x0 = Math.min.apply(0, xs) - pad, x1 = Math.max.apply(0, xs) + pad, y0 = Math.min.apply(0, ys) - pad, y1 = Math.max.apply(0, ys) + pad;
+    var w = Math.max(x1 - x0, (y1 - y0) * 1.6), hh = w / 1.6; return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - hh / 2, w, hh];
+  };
+  var SCENE = [-700, -1030, 1400, 875];
+  function steps() { return [
+    { title: "A researcher's day, in many tools", reveal: "friction", cam: SCENE,
+      text: "<p>A researcher's work passes through many tools: a data management plan, a lab notebook, storage, analysis, a repository, review.</p><p>Today every seam between two tools costs work: download, upload, sign in again, type the same metadata again.</p>",
+      say: "Think of a researcher's day. The work passes through many tools. And between every two tools there is a seam. You download from one, upload to the next, sign in again, and type the same metadata into yet another form." },
+    { title: "Three things should carry over", reveal: "seams", cam: SCENE,
+      text: "<p>The guidelines aim for a journey <b>without friction</b>. At every seam three things carry over: <b>the researcher</b>, <b>access</b>, and <b>the research object with its metadata</b>, by reference instead of download and upload.</p>",
+      say: "Our aim is a journey without friction. At every seam, three things should carry over. The researcher goes straight on. Access comes along: still signed in. And the research object with its metadata comes along, by reference, not by download and upload." },
+    { title: "The research landscape", reveal: "wheel", cam: WHEEL,
+      text: "<p>Where do these tools sit? On the <b>SPII research landscape</b> of deliverable 2A: the MaLDReTH lifecycle, read for all research objects, plus four SPII activities.</p>",
+      say: "Where do all these tools sit? On the research landscape we made in 2A: the MaLDReTH lifecycle, read for all research objects, plus four activities of our own." },
+    { title: "Example tools on the wheel", reveal: "wheel quiet tools", cam: WHEEL,
+      text: "<p>Seven example tools, placed on their activity: " + TOOLS.filter(function (t) { return !t.example; }).map(function (t) { return esc(t.name); }).join(", ") + " come from <b>PRISM</b> (MaLDReTH II); the review service is a generic example.</p>",
+      say: "Here are seven example tools, each on its activity. Six come from PRISM, the tool registry of MaLDReTH two. The review service is a generic example." },
+    { title: "The journey between them", reveal: "wheel quiet tools journey", cam: WHEEL,
+      text: "<p>A researcher goes from tool to tool, around the wheel: plan, lab notebook, analysis, storage, DOI, review, preservation. Each dotted step is a seam.</p>",
+      say: "A researcher goes from tool to tool, around the wheel. Plan, notebook, analysis, storage, DOI, review, preservation. Each dotted step is a seam." },
+    { title: "Data contracts close the seams", reveal: "wheel quiet tools contracts", cam: WHEEL,
+      text: "<p>Between two tools, the delivering tool publishes an open <b>data contract</b>: what it hands over, in which format, where, with which access and licence. The receiving tool builds against the contract.</p><p class=\"x-muted\">Click a contract line for what it states (illustrations).</p>",
+      say: "Now the seams get closed. Between two tools, the delivering tool writes down a data contract. What it hands over, in which format, at which address, with which access and licence. The receiving tool builds against that promise." },
+    { title: "Zoom in on one tool", reveal: "wheel quiet tools contracts zoom", focus: ["dataverse"], cam: ZOOM,
+      text: "<p>What does a tool need to join this network? Let us zoom in on <b>Dataverse</b>. Every tool has the same <b>three parts</b>: discovery, a service description and data contracts.</p>",
+      say: "What does a tool need to join? Let us zoom in on one: Dataverse. Every tool in the network has the same three parts." },
+    { title: "G1 · Discovery", reveal: "zoom g1", cam: [840, -580, 880, 550], part: "g1",
+      text: "<p>A tool says what it offers at a known place on its own domain: <code>/.well-known/api-catalog</code>, a Link Set with its interfaces, as FAIRiCat does for repositories.</p><p>Landing pages carry <b>Signposting</b>, so the next tool follows links instead of the researcher downloading files.</p>",
+      say: "Part one: discovery. At a known place on its own domain, the tool lists its interfaces. The same pattern FAIRiCat uses for repositories. And every landing page carries Signposting links, so the next tool can follow links instead of the researcher downloading files." },
+    { title: "G2 · Service description", reveal: "zoom g2", cam: [840, -230, 880, 550], part: "g2",
+      text: "<p>The tool describes itself once, as an <b>EOSC Service Bundle</b>, classified with the EOSC service classification, and placed on the SPII landscape: which research object types, which activities.</p>",
+      say: "Part two: the service description. The tool describes itself once, in the format EOSC already uses. Plus its place on our landscape: which research objects, which activities." },
+    { title: "G3 · Data contracts", reveal: "zoom g3", cam: [840, 120, 880, 550], part: "g3",
+      text: "<p>Every exchange it offers is written down in the <b>Open Data Contract Standard</b> (ODCS v3.2.0), owned by a named team, with the SPII fields: research object type, PRISM interaction type, the activities before and after.</p>",
+      say: "Part three: the data contracts. Every exchange is written down in the Open Data Contract Standard, owned by a named team, with three SPII fields: the research object, the interaction type and the activities before and after." },
+    { title: "A mesh, not a hub", reveal: "wheel quiet tools contracts mesh", cam: WHEEL,
+      text: "<p>Each tool now has its three parts (<b>D</b>, <b>S</b>, <b>C</b>). Because each tool lists its partners, links become <b>bi-directional</b>: you can follow them both ways. A tool can tell a partner about a new relation, for example with COAR Notify's <i>Announce Relationship</i>.</p><p>No central registry needed; catalogues harvest what the tools say.</p>",
+      say: "Put together, this is a mesh, not a hub. Every tool has its three parts. Every tool lists its partners, so the links work both ways. There is no central registry: catalogues harvest what the tools say about themselves." },
+    { title: "Access across the seam", reveal: "wheel quiet tools contracts access", cam: WHEEL,
+      text: "<p>Tools support <b>federated sign-in</b> with OpenID Connect / OAuth2, in line with the EOSC AAI Architecture 2025, so the researcher signs in once.</p><p>One tool can act on the researcher's behalf at the next, with a scoped token for the rights the contract names.</p>",
+      say: "And access. All tools support federated sign-in, in line with the EOSC AAI architecture, so the researcher signs in once. And one tool can act on the researcher's behalf at the next, only for the rights the contract names." },
+    { title: "Example: from publication to review", reveal: "wheel quiet tools contracts coar", focus: ["dataverse", "review", "c:review"], cam: box(["dataverse", "review"], 300),
+      text: "<p>The repository's contract <i>request review</i> points to <b>COAR Notify</b>: it sends a <b>Request Review</b> to the review service's inbox. The review service fetches the dataset by its Signposting links, and sends an <b>Announce Review</b> back.</p><p>No one downloads or uploads anything.</p>",
+      say: "One example from start to end. The repository asks for a review with a COAR Notify Request Review. The review service fetches the object through its Signposting links, and answers with an Announce Review. Nobody downloads or uploads anything." },
+    { title: "Open questions", reveal: ALL, cam: HOME,
+      text: "<ul><li>Which link relation points from a tool to its partners?</li><li>Do we need a well-known place for the service description?</li><li>Where do the SPII fields go in the EOSC profile?</li><li>Which vocabulary for research object types?</li><li>Does ODCS fit non-tabular hand-overs?</li></ul><p><a href=\"../guidelines/\">Read the draft guidelines</a> · <a href=\"https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/\">The research landscape (2A)</a></p>",
+      say: "This is a first draft, and these are the open questions. Please read the draft and tell us what you think, with the feedback button." }
+  ]; }
+
+  SPIIWheel.load().then(function (model) {
+    M = model; G = SPIIWheel.geometry(M, OPTS);
+    document.getElementById("wheel").innerHTML = SPIIWheel.draw(M, OPTS);
+    drawScenes(); drawJourney(); drawAAI(); drawContracts(); drawCoar(); drawTools(); drawCard();
+    state = { reveal: ALL, focus: null }; apply(); intro();
+    var pick = function (e) {
+      var t = e.target.closest(".tool"), c = e.target.closest(".contract"), p = e.target.closest(".comp");
+      if (t) showTool(t.dataset.id); else if (c) showContract(c.dataset.id); else if (p) showPart(p.dataset.g);
+    };
+    svg.addEventListener("click", pick);
+    svg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { if (tour.running()) return; e.preventDefault(); pick(e); } });
+    detail.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-contract]"); if (b) showContract(b.dataset.contract);
+      if (e.target.closest("[data-zoom]")) { tour.fly(ZOOM); state.reveal = ALL; apply(); }
+    });
+    var tour = SPIITour.create({ svg: svg, panel: panel, steps: steps(), home: HOME,
+      onStep: function (st) {
+        state = { reveal: st.reveal, focus: st.focus || null }; apply();
+        if (st.part) showPart(st.part);
+        else if (/contracts/.test(st.reveal) && !st.focus) detail.innerHTML = "<h2>Data contracts " + ILL + "</h2><ul>" + C.map(function (c) { return '<li><button type="button" class="x-link" data-contract="' + c.id + '">' + esc(c.name) + "</button>: " + esc(T[c.from].name) + " → " + esc(T[c.to].name) + "</li>"; }).join("") + "</ul>";
+        else if (st.focus && st.focus.indexOf("c:review") >= 0) showContract("review");
+        else detail.innerHTML = '<p class="x-muted">Click the picture at any time to look closer.</p>';
+      },
+      onStop: function () { state = { reveal: ALL, focus: null }; apply(); intro(); } });
+    document.getElementById("x-start").addEventListener("click", function () { tour.start(); panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+    document.getElementById("x-all").addEventListener("click", function () { if (tour.running()) tour.stop(); else { state = { reveal: ALL, focus: null }; apply(); tour.fly(HOME); intro(); } });
+    if (/[?&]tour=1/.test(location.search)) tour.start();
+  }).catch(function (err) { detail.innerHTML = "<p>Could not load the research landscape (" + esc(err.message) + '). <a href="../guidelines/">Read the draft guidelines</a>.</p>'; });
+})();
+</script>
+</body>
+</html>
