@@ -34,6 +34,12 @@
   .x-hint { color: var(--muted); font-size: .875rem; }
   .x-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr); gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
   @media (max-width: 900px) { .x-body { grid-template-columns: 1fr; } }
+  .x-canvas { position: relative; }
+  :root { --researcher: #e8702a; --gorc: #1d5aa6; --gorc-core: #262a6b; --gorc-on: #e8702a; }
+  :root[data-theme="dark"] { --researcher: #f2a46b; --gorc: #8fb4ea; --gorc-core: #b9c2ff; --gorc-on: #f2a46b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --researcher: #f2a46b; --gorc: #8fb4ea; --gorc-core: #b9c2ff; --gorc-on: #f2a46b; } }
+  @media (max-width: 560px) { .gorc-mini .gorc-svg { width: 84px !important; } }
+  .researcher .rs-bubble text { font-size: 22px; }
   .x-frame { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; overflow: hidden; }
   .x-frame svg.canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.6; font-family: var(--font-sans, system-ui, sans-serif); color: var(--text); }
   .x-bar { display: flex; flex-wrap: wrap; gap: .4rem .9rem; padding: .6rem .75rem; border-top: 1px solid var(--border); font-size: .8125rem; color: var(--muted); align-items: center; }
@@ -150,7 +156,7 @@
   <header class="x-head">
     <p class="kicker">SPII 3A · Practical Interoperability Guidelines · explainer</p>
     <h1>From tool to tool, without friction</h1>
-    <p>How the draft guidelines let research tools work together: every tool can be found, describes itself, and writes down what it exchanges in an open data contract. Take the tour, or click any tool, contract or part.</p>
+    <p>Follow a researcher from tool to tool, and see how the draft guidelines let research tools work together: every tool can be found, describes itself, and writes down what it exchanges in an open data contract. The small honeycomb shows which essential elements of the <b>GORC</b> research commons each step is about; click it to see GORC large. Take the tour, or click any tool, contract or part.</p>
     <p class="x-status"><b>Draft 0.1, for discussion in the SPII working group.</b> Nothing here is agreed yet. The guidelines and this page were drafted with AI assistance (Claude). The tools are examples from PRISM (MaLDReTH II); the connections between them are illustrations, not existing contracts.</p>
     <div class="x-actions">
       <button type="button" class="x-start" id="x-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Start the tour</button>
@@ -159,7 +165,7 @@
   </header>
   <div class="x-body">
     <div class="x-frame">
-      <svg class="canvas" id="canvas" viewBox="-760 -640 2520 1575" role="img" aria-labelledby="canvas-title">
+      <div class="x-canvas" id="x-canvas"><svg class="canvas" id="canvas" viewBox="-760 -640 2520 1575" role="img" aria-labelledby="canvas-title">
         <title id="canvas-title">Example research tools on the SPII research landscape, the data contracts between them, and the three parts of one tool</title>
         <g id="wheel"></g>
         <g id="scene-friction" class="layer"></g>
@@ -170,7 +176,8 @@
         <g id="coar" class="layer"></g>
         <g id="tools" class="layer"></g>
         <g id="card" class="layer"></g>
-      </svg>
+        <g id="walker"></g>
+      </svg></div>
       <div class="x-bar"><button type="button" id="x-all">Show everything</button><span>Tools: examples from PRISM (MaLDReTH II) · dashed: not from PRISM · <span style="color:var(--accent)">━</span> data contract (illustration)</span></div>
     </div>
     <aside class="x-side">
@@ -183,6 +190,8 @@
 </main>
 <script src="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/wheel.js"></script>
 <script src="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/tour.js"></script>
+<script src="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/researcher.js"></script>
+<script src="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/gorc.js"></script>
 <script>
 (function () {
   "use strict";
@@ -191,7 +200,18 @@
   var OPTS = { cx: 0, cy: 0, r0: 150, r1: 360 };
   var HOME = [-760, -640, 2520, 1575], WHEEL = [-1000, -590, 2144, 1340], ZOOM = [100, -600, 1840, 1150];
   var TX = "https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/research-landscape";
-  var M, G, state = { reveal: "", focus: null };
+  var M, G, R, GO, state = { reveal: "", focus: null };
+  // what each GORC element means in this story (shown when the minimap is opened large)
+  var GORC_REL = {
+    "engagement": "the researcher, who goes from tool to tool; and the community that gives feedback on this draft.",
+    "human-capacity": "ease of use: GORC's Human Capacity includes the ease of use of the commons, and the friction at every seam is what these guidelines remove.",
+    "services-tools": "the example tools on the wheel, and G2, the description every tool gives of itself.",
+    "research-objects": "what travels between the tools: data, publications, software, with their metadata, by reference.",
+    "interop-standards": "the heart of 3A: discovery (G1), service descriptions (G2) and data contracts (G3), each built on existing standards.",
+    "rules": "access rights and licences in every data contract; and the shared principles of SPII 1A (POSI and the SPII principles) that tools align with in the 1B tool.",
+    "ict": "AAI: federated sign-in with OpenID Connect / OAuth2, in line with the EOSC AAI Architecture 2025.",
+    "governance": "a mesh with federated governance: each tool owns its own contracts; the SPII working group decides on this draft."
+  };
   var ILL = '<span class="x-tag x-ill">illustration</span>';
 
   // ---------- example tools (PRISM, MaLDReTH II) ----------
@@ -394,6 +414,27 @@
     var w = Math.max(x1 - x0, (y1 - y0) * 1.6), hh = w / 1.6; return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - hh / 2, w, hh];
   };
   var SCENE = [-700, -1030, 1400, 875];
+  // the researcher's line and the GORC elements per tour step (same order as steps())
+  function story() {
+    var near = function (id, d) { var t = T[id]; return G.polar(t.a, t.r - (d || 105)); };
+    var go = function (id, text) { var p = near(id); R.show(); R.goTo(p[0], p[1], text); };
+    return [
+      { go: function () { R.show(); R.goTo(-470, -600, "Download, upload, sign in, type it all again…"); }, gorc: ["engagement", "human-capacity"], why: "The friction falls on the researcher; GORC's Human Capacity includes ease of use." },
+      { go: function () { R.goTo(470, -600, "Straight on, still signed in, my plan comes along."); }, gorc: ["engagement", "rules", "research-objects"], why: "The researcher, access (rules of participation and access) and the research object." },
+      { go: function () { var p = G.point("conceptualise", 255); R.goTo(p[0], p[1], "Where do my tools sit?"); }, gorc: ["services-tools"], why: "The research activities are where services and tools are placed." },
+      { go: function () { go("dmp", "I start with DMP Online."); }, gorc: ["services-tools"], why: "Example tools from PRISM." },
+      { go: function () { R.route(JOURNEY.map(function (id) { return near(id); }), "Seven tools, six seams."); }, gorc: ["engagement", "services-tools"], why: "The researcher's journey across the tools." },
+      { go: function () { go("dataverse", "My plan arrived here by itself!"); }, gorc: ["interop-standards"], why: "Data contracts are interoperability, written down." },
+      { go: function () { go("dataverse", "How does Dataverse know all this?"); }, gorc: ["services-tools", "interop-standards"], why: "" },
+      { go: function () { R.hide(); }, gorc: ["interop-standards"], why: "Discovery with standards: well-known URIs, Link Sets, Signposting." },
+      { go: function () { R.hide(); }, gorc: ["services-tools", "interop-standards"], why: "A service described in the EOSC format: a shared convention." },
+      { go: function () { R.hide(); }, gorc: ["interop-standards", "rules"], why: "A contract is a standard (ODCS) that also states access and licence." },
+      { go: function () { go("jupyter", "I follow the links to my data."); }, gorc: ["interop-standards", "governance"], why: "A mesh: federated governance, every tool owns its contracts." },
+      { go: function () { go("datacite", "I signed in only once."); }, gorc: ["ict", "rules"], why: "AAI is part of GORC's Compute, Storage, Network, AAI." },
+      { go: function () { go("review", "Reviewed, without any upload."); }, gorc: ["research-objects", "interop-standards"], why: "The research object travels by reference, with COAR Notify." },
+      { go: function () { go("dmp", "Would your tool make my journey smoother?"); }, gorc: ["governance", "engagement", "rules"], why: "Open questions for the working group; the shared principles of SPII 1A frame the rules." }
+    ];
+  }
   function steps() { return [
     { title: "A researcher's day, in many tools", reveal: "friction", cam: SCENE,
       text: "<p>A researcher's work passes through many tools: a data management plan, a lab notebook, storage, analysis, a repository, review.</p><p>Today every seam between two tools costs work: download, upload, sign in again, type the same metadata again.</p>",
@@ -442,11 +483,17 @@
   SPIIWheel.load().then(function (model) {
     M = model; G = SPIIWheel.geometry(M, OPTS);
     document.getElementById("wheel").innerHTML = SPIIWheel.draw(M, OPTS);
+    R = SPIIResearcher.create(document.getElementById("walker"), { cx: 0, cy: 0, r: 255, size: 1.6 });
+    R.hide();
+    GO = SPIIGorc.mount(document.getElementById("x-canvas"), { relations: GORC_REL });
+    var STORY = story();
     drawScenes(); drawJourney(); drawAAI(); drawContracts(); drawCoar(); drawTools(); drawCard();
     state = { reveal: ALL, focus: null }; apply(); intro();
     var pick = function (e) {
       var t = e.target.closest(".tool"), c = e.target.closest(".contract"), p = e.target.closest(".comp");
-      if (t) showTool(t.dataset.id); else if (c) showContract(c.dataset.id); else if (p) showPart(p.dataset.g);
+      if (t) { showTool(t.dataset.id); GO.light(["services-tools"], "A tool: GORC's Services & Tools."); }
+      else if (c) { showContract(c.dataset.id); GO.light(["interop-standards", "rules"], "A data contract: interoperability, with access and licence."); }
+      else if (p) { showPart(p.dataset.g); GO.light(p.dataset.g === "g2" ? ["services-tools", "interop-standards"] : ["interop-standards"], ""); }
     };
     svg.addEventListener("click", pick);
     svg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { if (tour.running()) return; e.preventDefault(); pick(e); } });
@@ -455,14 +502,15 @@
       if (e.target.closest("[data-zoom]")) { tour.fly(ZOOM); state.reveal = ALL; apply(); }
     });
     var tour = SPIITour.create({ svg: svg, panel: panel, steps: steps(), home: HOME,
-      onStep: function (st) {
+      onStep: function (st, i) {
+        var sy = STORY[i]; if (sy) { sy.go(); GO.light(sy.gorc, sy.why); }
         state = { reveal: st.reveal, focus: st.focus || null }; apply();
         if (st.part) showPart(st.part);
         else if (/contracts/.test(st.reveal) && !st.focus) detail.innerHTML = "<h2>Data contracts " + ILL + "</h2><ul>" + C.map(function (c) { return '<li><button type="button" class="x-link" data-contract="' + c.id + '">' + esc(c.name) + "</button>: " + esc(T[c.from].name) + " → " + esc(T[c.to].name) + "</li>"; }).join("") + "</ul>";
         else if (st.focus && st.focus.indexOf("c:review") >= 0) showContract("review");
         else detail.innerHTML = '<p class="x-muted">Click the picture at any time to look closer.</p>';
       },
-      onStop: function () { state = { reveal: ALL, focus: null }; apply(); intro(); } });
+      onStop: function () { state = { reveal: ALL, focus: null }; apply(); intro(); GO.light([]); R.say(""); } });
     document.getElementById("x-start").addEventListener("click", function () { tour.start(); panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
     document.getElementById("x-all").addEventListener("click", function () { if (tour.running()) tour.stop(); else { state = { reveal: ALL, focus: null }; apply(); tour.fly(HOME); intro(); } });
     if (/[?&]tour=1/.test(location.search)) tour.start();
