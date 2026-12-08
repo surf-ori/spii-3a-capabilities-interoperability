@@ -35,8 +35,10 @@ already on the spii-overview page.
 ## Conventions
 
 - English throughout.
-- No code changes are expected in this repo beyond `.github/` configuration and these context
-  files.
+- No application code here. Besides `.github/` configuration and these context files, the repo
+  holds the draft guidelines: `guidelines/draft.md` is the source text, `guidelines/index.html`
+  renders it with a copy of marked v12.0.2 (`guidelines/marked.min.js`, MIT). Edit the Markdown, not the page. The draft was written
+  with AI assistance; keep the status note at its top until the working group adopts a version.
 
 ## Look and navigation
 

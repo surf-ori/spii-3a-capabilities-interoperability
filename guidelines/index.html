@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="3a">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interoperability Guidelines draft</title>
+<meta name="description" content="SPII 3A Practical Interoperability Guidelines, draft 0.1: decentralised tool discovery, tool and service description, and open data contracts.">
+<link rel="icon" type="image/svg+xml" href="https://surf-ori.github.io/spii-design-system/assets/favicon.svg">
+<link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
+<script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
+<script src="marked.min.js"></script><!-- marked v12.0.2, MIT licence, see its header -->
+<style>
+  :root{ --bg:#f6f4ec; --surface:#ffffff; --text:#161f18; --text-muted:#4d5850; --accent:var(--spii-3a-ink, #1f5c43); --border:#d9d4c3; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f; --accent:var(--spii-3a-ink, #59b98a); --border:#2b342a; } }
+  :root[data-theme="dark"]{ --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f; --accent:var(--spii-3a-ink, #59b98a); --border:#2b342a; }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font-sans, system-ui, sans-serif); line-height:1.6;}
+  main{max-width:820px; margin:0 auto; padding:48px 16px 80px;}
+  .kicker{font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--accent);}
+  h1{font-size:clamp(26px,4vw,36px); line-height:1.2; margin:8px 0 16px;}
+  h2{margin-top:2.2em; padding-top:.6em; border-top:1px solid var(--border);}
+  h3{margin-top:1.6em;}
+  a{color:var(--accent);}
+  blockquote{margin:1em 0; padding:.8em 1em; border-left:4px solid #9a5b00; background:var(--surface); color:var(--text);}
+  blockquote p{margin:0;}
+  table{border-collapse:collapse; width:100%; font-size:.92rem; display:block; overflow-x:auto;}
+  th,td{border-bottom:1px solid var(--border); padding:6px 8px; text-align:left; vertical-align:top;}
+  code{font-size:.88em; overflow-wrap:anywhere;}
+  li{margin:.25em 0;}
+  .deliv-hex{display:block; margin:0 0 12px;}
+  .src{font-size:13px; color:var(--text-muted); border-top:1px solid var(--border); margin-top:48px; padding-top:16px;}
+</style>
+</head>
+<body>
+<main>
+  <img class="deliv-hex" src="https://surf-ori.github.io/spii-design-system/assets/hex/3a.svg" alt="" width="54" height="73">
+  <span class="kicker">Reference model · SPII 3A · draft 0.1</span>
+  <div id="doc"><p>Loading the draft…</p></div>
+  <p class="src">Source: <a href="draft.md">draft.md</a> in <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability">the 3A repository</a>. Propose changes through the <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability/issues">issue tracker</a>.</p>
+</main>
+<script>
+  fetch("draft.md").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (md) {
+    var html = window.marked ? marked.parse(md) : "<pre style=\"white-space:pre-wrap\">" + md.replace(/[&<]/g, function (c) { return c === "&" ? "&amp;" : "&lt;"; }) + "</pre>";
+    document.getElementById("doc").innerHTML = html;
+    document.querySelectorAll("#doc h2, #doc h3").forEach(function (h) { h.id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); });
+  }).catch(function () { document.getElementById("doc").innerHTML = '<p>Could not load the draft. Read <a href="draft.md">draft.md</a> directly.</p>'; });
+</script>
+</body>
+</html>
