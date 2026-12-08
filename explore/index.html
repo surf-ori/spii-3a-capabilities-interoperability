@@ -35,6 +35,11 @@
   .x-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr); gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
   @media (max-width: 900px) { .x-body { grid-template-columns: 1fr; } }
   .x-canvas { position: relative; }
+  :root { --phase: #c9d6cf; } :root[data-theme="dark"] { --phase: #2d3a33; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --phase: #2d3a33; } }
+  .w-phase { fill: var(--phase); stroke: var(--surface); stroke-width: 2; }
+  .w-phase-label { font: 700 12px var(--font-sans, sans-serif); letter-spacing: .08em; text-transform: uppercase; fill: var(--text); }
+  svg.canvas .w-phases { opacity: 0; transition: opacity .5s; } svg.canvas[data-reveal~="wheel"] .w-phases { opacity: 1; } svg.canvas[data-reveal~="quiet"] .w-phases { opacity: .5; }
   :root { --researcher: #e8702a; --gorc: #1d5aa6; --gorc-core: #262a6b; --gorc-on: #e8702a; }
   :root[data-theme="dark"] { --researcher: #f2a46b; --gorc: #8fb4ea; --gorc-core: #b9c2ff; --gorc-on: #f2a46b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --researcher: #f2a46b; --gorc: #8fb4ea; --gorc-core: #b9c2ff; --gorc-on: #f2a46b; } }
@@ -216,13 +221,13 @@
 
   // ---------- example tools (PRISM, MaLDReTH II) ----------
   var TOOLS = [
-    { id: "dmp", name: "DMP Online", slice: "plan", a: 0.094, r: 520, prism: "Plan · Data management planning (DMP)" },
-    { id: "rspace", name: "RSpace", slice: "process", a: 0.255, r: 545, prism: "Process · Electronic laboratory notebooks (ELNs)" },
-    { id: "jupyter", name: "Jupyter", slice: "process", a: 0.31, r: 650, prism: "Process · Scientific computing across all programming languages" },
-    { id: "dataverse", name: "Dataverse", slice: "store", a: 0.406, r: 560, prism: "Store · Data Repository" },
-    { id: "datacite", name: "DataCite Commons", slice: "publish", a: 0.455, r: 710, prism: "Publish · Metadata repository" },
-    { id: "review", name: "Review service", slice: "publish", a: 0.5, r: 555, example: true, prism: "Not from PRISM: an example of a review service (Review is part of Publish)" },
-    { id: "archivematica", name: "Archivematica", slice: "preserve", a: 0.565, r: 690, prism: "Preserve · Archive" }
+    { id: "dmp", name: "DMP Online", slice: "plan", da: 0, r: 520, prism: "Plan · Data management planning (DMP)" },
+    { id: "rspace", name: "RSpace", slice: "process", da: -0.012, r: 545, prism: "Process · Electronic laboratory notebooks (ELNs)" },
+    { id: "jupyter", name: "Jupyter", slice: "process", da: 0.03, r: 650, prism: "Process · Scientific computing across all programming languages" },
+    { id: "dataverse", name: "Dataverse", slice: "store", da: 0, r: 560, prism: "Store · Data Repository" },
+    { id: "datacite", name: "DataCite Commons", slice: "publish", da: -0.012, r: 710, prism: "Publish · Metadata repository" },
+    { id: "review", name: "Review service", slice: "publish", da: 0.028, r: 555, example: true, prism: "Not from PRISM: an example of a review service (Review is a tool class under Publish)" },
+    { id: "archivematica", name: "Archivematica", slice: "preserve", da: 0.01, r: 690, prism: "Preserve · Archive" }
   ];
   var JOURNEY = ["dmp", "rspace", "jupyter", "dataverse", "datacite", "review", "archivematica"];
   var T = {}; TOOLS.forEach(function (t) { T[t.id] = t; });
@@ -243,7 +248,7 @@
       f: { "Research object type": "Research data", "Interaction type (PRISM)": "Metadata Exchange", "From → to": "Store → Publish", "Format and schema": "the DOI metadata record, schema named in the contract", "Endpoint": "the DOI registration API (named in the contract)", "Access": "the repository's own service account", "Licence and terms": "the metadata licence, stated in the contract", "Quality": "all required DOI metadata present", "Owner": "the repository's data team" } },
     { id: "review", from: "dataverse", to: "review", name: "request review", bend: 1.12,
       standard: "COAR Notify: Request Review, then Announce Review (W3C Linked Data Notifications)",
-      f: { "Research object type": "Research data, or a publication", "Interaction type (PRISM)": "Web Service", "From → to": "Publish → Review (part of Publish)", "Format and schema": "COAR Notify notifications", "Endpoint": "the review service's inbox (named in the contract)", "Access": "the reviewer signs in at the review service; the object is fetched by its Signposting links", "Licence and terms": "the object's licence", "Quality": "the review service answers with Accept or Reject", "Owner": "the review service's team" } },
+      f: { "Research object type": "Research data, or a publication", "Interaction type (PRISM)": "Web Service", "From → to": "Publish → Review (a tool class under Publish)", "Format and schema": "COAR Notify notifications", "Endpoint": "the review service's inbox (named in the contract)", "Access": "the reviewer signs in at the review service; the object is fetched by its Signposting links", "Licence and terms": "the object's licence", "Quality": "the review service answers with Accept or Reject", "Owner": "the review service's team" } },
     { id: "preservation", from: "dataverse", to: "archivematica", name: "preservation package", bend: 1.2,
       standard: "an archival package, its format named in the contract",
       f: { "Research object type": "Research data", "Interaction type (PRISM)": "Data Exchange", "From → to": "Store → Preserve", "Format and schema": "an archival package (format named in the contract)", "Endpoint": "the archive's ingest endpoint (named in the contract)", "Access": "the repository's own service account", "Licence and terms": "as for the dataset", "Quality": "checksums verified on ingest", "Owner": "the archive's team" } }
@@ -443,8 +448,8 @@
       text: "<p>The guidelines aim for a journey <b>without friction</b>. At every seam three things carry over: <b>the researcher</b>, <b>access</b>, and <b>the research object with its metadata</b>, by reference instead of download and upload.</p>",
       say: "Our aim is a journey without friction. At every seam, three things should carry over. The researcher goes straight on. Access comes along: still signed in. And the research object with its metadata comes along, by reference, not by download and upload." },
     { title: "The research landscape", reveal: "wheel", cam: WHEEL,
-      text: "<p>Where do these tools sit? On the <b>SPII research landscape</b> of deliverable 2A: the MaLDReTH lifecycle, read for all research objects, plus four SPII activities.</p>",
-      say: "Where do all these tools sit? On the research landscape we made in 2A: the MaLDReTH lifecycle, read for all research objects, plus four activities of our own." },
+      text: "<p>Where do these tools sit? On the <b>SPII research landscape</b> of deliverable 2A: the twelve MaLDReTH stages, read for all research objects, plus Assessment; grouped into before, during and after research.</p>",
+      say: "Where do all these tools sit? On the research landscape we made in 2A: the twelve MaLDReTH stages, read for all research objects, plus assessment. Before, during and after research." },
     { title: "Example tools on the wheel", reveal: "wheel quiet tools", cam: WHEEL,
       text: "<p>Seven example tools, placed on their activity: " + TOOLS.filter(function (t) { return !t.example; }).map(function (t) { return esc(t.name); }).join(", ") + " come from <b>PRISM</b> (MaLDReTH II); the review service is a generic example.</p>",
       say: "Here are seven example tools, each on its activity. Six come from PRISM, the tool registry of MaLDReTH two. The review service is a generic example." },
@@ -482,6 +487,8 @@
 
   SPIIWheel.load().then(function (model) {
     M = model; G = SPIIWheel.geometry(M, OPTS);
+    // each tool sits at the angle of its stage, a little apart from a neighbour on the same stage
+    TOOLS.forEach(function (t) { t.a = G.angle(t.slice) + (t.da || 0); });
     document.getElementById("wheel").innerHTML = SPIIWheel.draw(M, OPTS);
     R = SPIIResearcher.create(document.getElementById("walker"), { cx: 0, cy: 0, r: 255, size: 1.6 });
     R.hide();
