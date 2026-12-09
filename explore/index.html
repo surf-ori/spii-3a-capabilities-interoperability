@@ -492,7 +492,7 @@
     document.getElementById("wheel").innerHTML = SPIIWheel.draw(M, OPTS);
     R = SPIIResearcher.create(document.getElementById("walker"), { cx: 0, cy: 0, r: 255, size: 1.6 });
     R.hide();
-    GO = SPIIGorc.mount(document.getElementById("x-canvas"), { relations: GORC_REL });
+    GO = SPIIGorc.mount(document.getElementById("x-canvas"), { relations: GORC_REL, home: "3a" });
     var STORY = story();
     drawScenes(); drawJourney(); drawAAI(); drawContracts(); drawCoar(); drawTools(); drawCard();
     state = { reveal: ALL, focus: null }; apply(); intro();
