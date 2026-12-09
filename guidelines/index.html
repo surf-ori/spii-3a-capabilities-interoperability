@@ -44,6 +44,7 @@
     var html = window.marked ? marked.parse(md) : "<pre style=\"white-space:pre-wrap\">" + md.replace(/[&<]/g, function (c) { return c === "&" ? "&amp;" : "&lt;"; }) + "</pre>";
     document.getElementById("doc").innerHTML = html;
     document.querySelectorAll("#doc h2, #doc h3").forEach(function (h) { h.id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); });
+    if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
   }).catch(function () { document.getElementById("doc").innerHTML = '<p>Could not load the draft. Read <a href="draft.md">draft.md</a> directly.</p>'; });
 </script>
 </body>
