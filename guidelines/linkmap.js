@@ -125,6 +125,7 @@
   }
 
   // ---------- 2. The map ----------
+  var GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   var PART_POS = { A: [-260, -170], B: [250, -170], C: [0, 190], R: [0, -10] };
   function mount(host, model, opts) {
     opts = opts || {};
@@ -135,28 +136,56 @@
     var links = model.edges.filter(function (l) { return idx[l.s] && idx[l.t]; }).map(function (l) { return { s: idx[l.s], t: idx[l.t], type: l.type, w: l.w }; });
     nodes.forEach(function (n) { n.adj = []; n.deg = 0; });
     links.forEach(function (l) { l.s.adj.push(l); l.t.adj.push(l); if (l.type !== "tree") { l.s.deg++; l.t.deg++; } });
-    nodes.forEach(function (n) {
-      n.r = n.kind === "part" ? 11 : n.kind === "section" ? 7.5 : (n.kind === "group" || n.kind === "sub") ? 6.5 : n.kind === "rec" ? 5 : Math.min(9, 3.2 + Math.sqrt(n.e.cites.length) * 1.4);
-    });
-    layout(nodes, links);
+    // Settings: kept per viewer in this browser
+    var DEF = { spacing: 1, size: 1.35, bylinks: true, palette: "okabe", tint: true, labId: true, labName: false, labLevel: false, labAll: false };
+    var cfg = {}, saved = {}; try { saved = JSON.parse(localStorage.getItem("spii3a-mapcfg") || "{}") || {}; } catch (e) {}
+    Object.keys(DEF).forEach(function (k) { cfg[k] = saved[k] !== undefined && typeof saved[k] === typeof DEF[k] ? saved[k] : DEF[k]; });
+    function saveCfg() { try { localStorage.setItem("spii3a-mapcfg", JSON.stringify(cfg)); } catch (e) {} }
+    function radius(n) {
+      var base = n.kind === "part" ? 11 : n.kind === "section" ? 7.5 : (n.kind === "group" || n.kind === "sub") ? 6.5 : n.kind === "rec" ? 5 : 3.6;
+      var cnt = n.kind === "ext" ? n.e.cites.length : n.deg;
+      var grow = cfg.bylinks ? Math.sqrt(cnt) * (n.kind === "ext" ? 1.3 : 0.9) : 0;
+      return Math.min(base + grow, 18) * cfg.size;
+    }
+    nodes.forEach(function (n) { n.r = radius(n); });
+    layout(nodes, links, cfg.spacing);
 
     host.classList.add("lm");
     host.innerHTML =
       '<div class="lm-tools" role="group" aria-label="Filter the map">' +
         chip("A", "Part A") + chip("B", "Part B") + chip("C", "Part C") + chip("X", "Sources ↗") + chip("tree", "Structure") + chip("refs", "Reference list") +
         '<input class="lm-search" type="search" placeholder="Search, e.g. G3 or DCAT" aria-label="Search the map">' +
+        (opts.gear ? '' : '<button type="button" class="lm-gear" aria-label="Map settings" aria-expanded="false">' + GEAR + '</button>') +
       '</div>' +
-      '<div class="lm-stage"><svg class="lm-svg" role="img" aria-label="Map of the links in the guidelines"><g class="lm-view"><g class="lm-edges"></g><g class="lm-nodes"></g></g></svg>' +
+      '<div class="lm-stage"><svg class="lm-svg" role="img" aria-label="Map of the links in the guidelines"><defs class="lm-defs"></defs><g class="lm-view"><g class="lm-edges"></g><g class="lm-nodes"></g></g></svg>' +
         '<div class="lm-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit the map">⤢</button></div>' +
-        '<div class="lm-tip" role="status" hidden></div></div>' +
-      '<div class="lm-legend"><span><i class="lm-dot lm-pA"></i>Part A</span><span><i class="lm-dot lm-pB"></i>Part B</span><span><i class="lm-dot lm-pC"></i>Part C</span><span><i class="lm-dot lm-pX"></i>Source ↗</span><span><i class="lm-ln lm-lref"></i>refers to</span><span><i class="lm-ln lm-lext"></i>cites</span></div>';
+        '<div class="lm-tip" role="status" hidden></div>' + settingsHTML() + '</div>' +
+      '<div class="lm-legend"><span><i class="lm-dot lm-pA"></i>Part A</span><span><i class="lm-dot lm-pB"></i>Part B</span><span><i class="lm-dot lm-pC"></i>Part C</span><span><i class="lm-dot lm-pX"></i>Source ↗</span><span><i class="lm-ln lm-lref"></i>refers to</span><span><i class="lm-ln lm-lext"></i>cites</span><span class="lm-tintkey"><i class="lm-dot lm-pC"></i>critical <i class="lm-dot lm-pC lm-lv-important"></i>important <i class="lm-dot lm-pC lm-lv-useful"></i>useful</span></div>';
+    function settingsHTML() {
+      function rng(k, label, min, max, step) { return '<label class="lm-row"><span>' + label + '</span><input type="range" data-c="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + cfg[k] + '"></label>'; }
+      function chk(k, label) { return '<label class="lm-row lm-chk"><input type="checkbox" data-c="' + k + '"' + (cfg[k] ? " checked" : "") + '><span>' + label + '</span></label>'; }
+      return '<div class="lm-set" role="dialog" aria-label="Map settings" hidden>' +
+        '<div class="lm-set-head"><b>Map settings</b><button type="button" class="lm-set-close" aria-label="Close the settings">×</button></div>' +
+        '<fieldset><legend>Layout</legend>' + rng("spacing", "Spacing", 0.6, 1.8, 0.1) + rng("size", "Dot size", 0.8, 2.4, 0.1) + chk("bylinks", "Larger dots for more links") + '</fieldset>' +
+        '<fieldset><legend>Colour</legend><label class="lm-row"><span>Palette</span><select data-c="palette"><option value="okabe">Okabe–Ito (colour-blind safe)</option><option value="vivid">Vivid</option><option value="mono">Shades of one colour</option></select></label>' +
+          chk("tint", "Lighter tint for important and useful") + '</fieldset>' +
+        '<fieldset><legend>Labels</legend>' + chk("labId", "Number (G1.2, §7)") + chk("labName", "Name") + chk("labLevel", "Level (critical, important, useful)") + chk("labAll", "Show labels on every dot") + '</fieldset>' +
+        '<button type="button" class="lm-set-reset">Reset to defaults</button></div>';
+    }
     function chip(k, label) { return '<button type="button" class="lm-chip" data-f="' + k + '" aria-pressed="' + show[k] + '">' + label + '</button>'; }
 
-    var svg = host.querySelector("svg"), view = host.querySelector(".lm-view"), gE = host.querySelector(".lm-edges"), gN = host.querySelector(".lm-nodes"), tip = host.querySelector(".lm-tip");
-    links.forEach(function (l) {
+    var svg = host.querySelector(".lm-svg"), view = host.querySelector(".lm-view"), gE = host.querySelector(".lm-edges"), gN = host.querySelector(".lm-nodes"), tip = host.querySelector(".lm-tip"), defs = host.querySelector(".lm-defs");
+    var uid = "lm" + Math.random().toString(36).slice(2, 7);
+    links.forEach(function (l, i) {
+      // each line runs in a colour gradient from the colour of one dot to the other
+      var g = document.createElementNS(NS, "linearGradient");
+      g.setAttribute("id", uid + "-" + i); g.setAttribute("gradientUnits", "userSpaceOnUse");
+      [[0, l.s.part], [1, l.t.part]].forEach(function (s) {
+        var st = document.createElementNS(NS, "stop"); st.setAttribute("offset", s[0]); st.setAttribute("style", "stop-color:var(--lm-p" + s[1] + ")"); g.appendChild(st);
+      });
+      defs.appendChild(g); l.grad = g;
       var p = document.createElementNS(NS, "path");
-      p.setAttribute("class", "lm-e lm-e-" + l.type); l.el = p; gE.appendChild(p);
-      p.setAttribute("d", curve(l));
+      p.setAttribute("class", "lm-e lm-e-" + l.type); p.setAttribute("stroke", "url(#" + uid + "-" + i + ")"); l.el = p; gE.appendChild(p);
     });
     nodes.forEach(function (n) {
       var g = document.createElementNS(NS, "g");
@@ -164,10 +193,9 @@
       g.setAttribute("transform", "translate(" + n.x.toFixed(1) + "," + n.y.toFixed(1) + ")");
       g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
       g.setAttribute("aria-label", n.u ? n.u.label + ": " + n.u.title : "Source: " + n.e.label);
-      var c = document.createElementNS(NS, "circle"); c.setAttribute("r", n.r); g.appendChild(c);
-      if (n.kind !== "ext") {
-        var t = document.createElementNS(NS, "text"); t.textContent = n.label; t.setAttribute("y", -n.r - 3); g.appendChild(t);
-      }
+      if (n.u && n.u.level) g.classList.add("lm-lv-" + n.u.level);
+      var c = document.createElementNS(NS, "circle"); g.appendChild(c); n.c = c;
+      if (n.kind !== "ext") { var t = document.createElementNS(NS, "text"); g.appendChild(t); n.t = t; }
       n.el = g; gN.appendChild(g);
       g.addEventListener("mouseenter", function () { hover(n); });
       g.addEventListener("mouseleave", function () { hover(null); });
@@ -175,6 +203,52 @@
       g.addEventListener("blur", function () { hover(null); });
       g.addEventListener("click", function (ev) { ev.stopPropagation(); activate(n); });
       g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); activate(n); } });
+    });
+
+    function labelText(n) {
+      if (!n.u) return "";
+      var p = [];
+      if (cfg.labId || (!cfg.labName && !cfg.labLevel)) p.push(n.u.label);
+      if (cfg.labName) p.push(cut(n.u.title, 26));
+      if (cfg.labLevel && n.u.level) p.push(n.u.level);
+      return p.join(" · ");
+    }
+    function draw() {
+      nodes.forEach(function (n) {
+        n.el.setAttribute("transform", "translate(" + n.x.toFixed(1) + "," + n.y.toFixed(1) + ")");
+        n.c.setAttribute("r", n.r.toFixed(1));
+        if (n.t) { n.t.textContent = labelText(n); n.t.setAttribute("y", (-n.r - 3).toFixed(1)); }
+      });
+      links.forEach(function (l) {
+        l.el.setAttribute("d", curve(l));
+        l.grad.setAttribute("x1", l.s.x.toFixed(1)); l.grad.setAttribute("y1", l.s.y.toFixed(1));
+        l.grad.setAttribute("x2", l.t.x.toFixed(1)); l.grad.setAttribute("y2", l.t.y.toFixed(1));
+      });
+      host.setAttribute("data-palette", cfg.palette);
+      host.classList.toggle("lm-tint", cfg.tint);
+      host.classList.toggle("lm-alllabels", cfg.labAll);
+    }
+    function relayout() { nodes.forEach(function (n) { n.r = radius(n); }); layout(nodes, links, cfg.spacing); draw(); var f = pinned || cur; if (f && visible(f)) focusView(f); else fit(true); }
+    draw();
+
+    // settings
+    var set = host.querySelector(".lm-set"), gearBtn = opts.gear || host.querySelector(".lm-gear");
+    function openSettings(on) { set.hidden = !on; if (gearBtn) gearBtn.setAttribute("aria-expanded", on); if (on) { var f = set.querySelector("input,select"); if (f) f.focus(); } }
+    if (gearBtn) gearBtn.addEventListener("click", function () { openSettings(set.hidden); });
+    set.querySelector('[data-c="palette"]').value = cfg.palette;
+    set.querySelector(".lm-set-close").addEventListener("click", function () { openSettings(false); if (gearBtn) gearBtn.focus(); });
+    set.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { openSettings(false); if (gearBtn) gearBtn.focus(); } });
+    var relayTimer = null;
+    set.addEventListener("input", function (ev) {
+      var k = ev.target.getAttribute("data-c"); if (!k) return;
+      cfg[k] = ev.target.type === "checkbox" ? ev.target.checked : ev.target.type === "range" ? parseFloat(ev.target.value) : ev.target.value;
+      saveCfg();
+      if (k === "spacing" || k === "size" || k === "bylinks") { clearTimeout(relayTimer); relayTimer = setTimeout(relayout, 120); } else { draw(); render(); }
+    });
+    set.querySelector(".lm-set-reset").addEventListener("click", function () {
+      Object.keys(DEF).forEach(function (k) { cfg[k] = DEF[k]; });
+      set.querySelectorAll("[data-c]").forEach(function (el) { var k = el.getAttribute("data-c"); if (el.type === "checkbox") el.checked = cfg[k]; else el.value = cfg[k]; });
+      saveCfg(); relayout(); render();
     });
 
     // pan and zoom
@@ -312,18 +386,21 @@
       setCurrent: function (key) { var n = idx[key] || null; if (n === cur) return; cur = n; if (!pinned) { render(); if (n && visible(n)) requestAnimationFrame(function () { focusView(n); }); } },
       select: function (key) { var n = idx[key]; if (!n) return; pinned = n; render(); if (visible(n)) { requestAnimationFrame(function () { focusView(n); }); setTimeout(function () { showTip(n); }, 520); } },
       clearSelection: function () { if (!pinned) return; pinned = null; render(); if (!hov) hideTip(); },
-      fit: function () { fit(true); }
+      fit: function () { fit(true); },
+      toggleSettings: function () { openSettings(set.hidden); }
     };
   }
 
   // A small, deterministic force layout: repulsion, springs, a pull towards each part's place,
   // and sources on an outer ring near the parts that cite them.
-  function layout(nodes, links) {
-    var parts = {};
+  function layout(nodes, links, sp) {
+    sp = sp || 1;
+    var parts = {}, P = {};
+    Object.keys(PART_POS).forEach(function (k) { P[k] = [PART_POS[k][0] * sp, PART_POS[k][1] * sp]; });
     nodes.forEach(function (n, i) {
       if (n.kind === "ext") return;
-      var c = PART_POS[n.part] || [0, 0], k = (parts[n.part] = (parts[n.part] || 0) + 1);
-      var a = k * 2.399963, r = 14 * Math.sqrt(k);
+      var c = P[n.part] || [0, 0], k = (parts[n.part] = (parts[n.part] || 0) + 1);
+      var a = k * 2.399963, r = 14 * sp * Math.sqrt(k);
       n.x = c[0] + r * Math.cos(a); n.y = c[1] + r * Math.sin(a); n.vx = n.vy = 0;
     });
     nodes.forEach(function (n, i) {
@@ -332,23 +409,23 @@
       n.adj.forEach(function (l) { var o = l.s === n ? l.t : l.s; if (o.kind !== "ext" && o.part !== "R") { sx += o.x; sy += o.y; c++; } });
       var a = c ? Math.atan2(sy / c - 10, sx / c) : i * 2.399963;
       a += ((i * 0.618034) % 1 - 0.5) * 0.5;
-      n.ring = 360 + (i % 3) * 22; n.x = n.ring * Math.cos(a); n.y = n.ring * Math.sin(a); n.vx = n.vy = 0;
+      n.ring = (360 + (i % 3) * 22) * sp; n.x = n.ring * Math.cos(a); n.y = n.ring * Math.sin(a); n.vx = n.vy = 0;
     });
     var N = nodes.length;
     for (var it = 0; it < 320; it++) {
       var alpha = 1 - it / 320;
       for (var i = 0; i < N; i++) for (var j = i + 1; j < N; j++) {
         var a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy + 0.01;
-        if (d2 > 40000) continue;
-        var min = a.r + b.r + (a.kind === "ext" || b.kind === "ext" ? 6 : 14);
-        var f = (a.kind === "ext" && b.kind === "ext" ? 260 : 900) / d2;
+        if (d2 > 40000 * sp * sp) continue;
+        var min = a.r + b.r + (a.kind === "ext" || b.kind === "ext" ? 6 : 14) * sp;
+        var f = (a.kind === "ext" && b.kind === "ext" ? 260 : 900) * sp * sp / d2;
         var d = Math.sqrt(d2); if (d < min) f += (min - d) / d * 0.5;
         a.vx -= dx * f * alpha; a.vy -= dy * f * alpha; b.vx += dx * f * alpha; b.vy += dy * f * alpha;
       }
       links.forEach(function (l) {
         if (l.type === "refs") return;
         var a = l.s, b = l.t, dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-        var len = l.type === "tree" ? 34 : l.type === "ref" ? 120 : 260, k = l.type === "tree" ? 0.12 : l.type === "ref" ? 0.015 : 0.004;
+        var len = (l.type === "tree" ? 34 : l.type === "ref" ? 120 : 260) * sp, k = l.type === "tree" ? 0.12 : l.type === "ref" ? 0.015 : 0.004;
         var f = (d - len) / d * k * alpha;
         if (b.kind !== "ext") { a.vx += dx * f; a.vy += dy * f; }
         b.vx -= dx * f; b.vy -= dy * f;
@@ -358,7 +435,7 @@
           var d = Math.sqrt(n.x * n.x + n.y * n.y) || 1, f = (n.ring - d) / d * 0.08;
           n.vx += n.x * f; n.vy += n.y * f;
         } else {
-          var c = PART_POS[n.part] || [0, 0], k = n.kind === "part" ? 0.08 : 0.012;
+          var c = P[n.part] || [0, 0], k = n.kind === "part" ? 0.08 : 0.012;
           n.vx += (c[0] - n.x) * k * alpha; n.vy += (c[1] - n.y) * k * alpha;
         }
         n.x += n.vx; n.y += n.vy; n.vx *= 0.55; n.vy *= 0.55;
@@ -372,5 +449,5 @@
     return "M" + a.x.toFixed(1) + "," + a.y.toFixed(1) + "Q" + (mx - dy * k).toFixed(1) + "," + (my + dx * k).toFixed(1) + " " + b.x.toFixed(1) + "," + b.y.toFixed(1);
   }
 
-  window.SPIILinkMap = { enhance: enhance, mount: mount, PART_NAME: PART_NAME };
+  window.SPIILinkMap = { enhance: enhance, mount: mount, PART_NAME: PART_NAME, GEAR: GEAR };
 })();

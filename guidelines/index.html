@@ -40,6 +40,9 @@
   .map-head h2{all:unset; font-weight:700; font-size:14px;}
   .map-head .map-where{flex:1; min-width:0; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .map-head a{font-size:12px;}
+  .map-gear{display:inline-flex; align-items:center; justify-content:center; width:28px; height:26px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text); cursor:pointer;}
+  .map-gear[aria-expanded="true"]{background:var(--text); color:var(--bg);}
+  .map-gear:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
   .map-close{border:0; background:transparent; color:var(--text); font-size:20px; line-height:1; cursor:pointer; padding:2px 6px; border-radius:6px;}
   .map-body{flex:1; min-height:0;}
   .map-fab{position:fixed; z-index:90; bottom:max(1rem,env(safe-area-inset-bottom)); right:10rem; display:inline-flex; align-items:center; gap:.45rem;
@@ -70,7 +73,7 @@
   <p class="src">Source: <a href="draft.md">draft.md</a> in <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability">the 3A repository</a>. Propose changes through the <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability/issues">issue tracker</a>. The map can also be <a href="map.html">opened on its own page or embedded</a>.</p>
 </main>
 <aside class="map-card" id="map-card" aria-label="Map of links" hidden>
-  <div class="map-head"><h2>Map</h2><span class="map-where" id="map-where" aria-live="polite"></span><a href="map.html" title="Open the map on its own page, or embed it">Full screen</a><button type="button" class="map-close" id="map-close" aria-label="Close the map">×</button></div>
+  <div class="map-head"><h2>Map</h2><span class="map-where" id="map-where" aria-live="polite"></span><a href="map.html" title="Open the map on its own page, or embed it">Full screen</a><button type="button" class="map-gear" id="map-gear" aria-label="Map settings" aria-expanded="false" title="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="map-close" id="map-close" aria-label="Close the map">×</button></div>
   <div class="map-body" id="map-body"></div>
 </aside>
 <button type="button" class="map-fab" id="map-fab" aria-controls="map-card" aria-pressed="false" hidden>
@@ -94,7 +97,7 @@
     function open(on, save) {
       card.hidden = !on; fab.setAttribute("aria-pressed", on); document.body.classList.toggle("map-open", on); document.body.classList.toggle("lm-on", on);
       if (save) store("spii3a-map", on ? "on" : "off");
-      if (on && !map) map = SPIILinkMap.mount(document.getElementById("map-body"), model, { onSelect: go });
+      if (on && !map) map = SPIILinkMap.mount(document.getElementById("map-body"), model, { onSelect: go, gear: document.getElementById("map-gear") });
       if (on) { here = null; track(); if (picked) map.select(picked.key); }
     }
     var pref = store("spii3a-map"), small = window.matchMedia("(max-width: 900px)").matches;
