@@ -269,11 +269,12 @@ identifiers.
   *(under discussion, changed in draft 0.3)* For publications, and for every research product that should
   be findable in EOSC: the [OpenAIRE Guidelines](https://guidelines.openaire.eu/en/latest/), each for its
   kind of system:
-  - the [OpenAIRE Guidelines for Literature Repositories](https://guidelines.openaire.eu/en/latest/literature/index.html),
-    version 4, for literature, institutional and thematic repositories: an application profile of DataCite
-    with OpenAIRE elements, OAI-PMH `metadataPrefix` `oai_openaire`. This is the profile the EOSC EU Node
+  - the [OpenAIRE Guidelines for Literature Repository Managers](https://openaire-guidelines-for-literature-repository-managers.readthedocs.io/en/v4.0.0/),
+    version 4, for literature, institutional and thematic repositories: an application profile based on
+    Dublin Core and DataCite, OAI-PMH `metadataPrefix` `oai_openaire`. This is the profile the EOSC EU Node
     requires (see below);
-  - the OpenAIRE Guidelines for CRIS Managers, version 1.2, for CRIS systems: CERIF-XML;
+  - the [OpenAIRE Guidelines for CRIS Managers](https://openaire-guidelines-for-cris-managers.readthedocs.io/en/v1.2.0/),
+    version 1.2, for CRIS systems: CERIF XML;
   - the [OpenAIRE Guidelines for Data Archives](https://guidelines.openaire.eu/en/latest/data/index.html), for
     data archives: based on DataCite, alongside DCAT.
 
@@ -847,8 +848,10 @@ and an automatic check.
   https://openid.net/specs/openid-connect-discovery-1_0.html
 - Povey, M. (2026). *EOSC Node DCAT Service Catalogue Implementation Guide* (blog, 13 July 2026).
   https://www.marcus-povey.co.uk/2026/07/13/eosc-node-dcat-service-catalogue-implementation-guide/
-- OpenAIRE. *OpenAIRE Guidelines* (literature repositories v4, data archives, CRIS managers).
-  https://guidelines.openaire.eu/en/latest/ · OpenAIRE PROVIDE. https://provide.openaire.eu/
+- OpenAIRE. *OpenAIRE Guidelines*. https://guidelines.openaire.eu/en/latest/ · *for Literature Repository Managers*,
+  v4.0.0. https://openaire-guidelines-for-literature-repository-managers.readthedocs.io/en/v4.0.0/ · *for CRIS
+  Managers*, v1.2.0. https://openaire-guidelines-for-cris-managers.readthedocs.io/en/v1.2.0/ · *for Data Archives*.
+  https://guidelines.openaire.eu/en/latest/data/index.html · OpenAIRE PROVIDE. https://provide.openaire.eu/
 - PRISM, Platform for Research Infrastructure Synergy Mapping (MaLDReTH II).
   https://github.com/adammoore/maldreth-infrastructure-interactions
 - RDA DMP Common Standard for machine-actionable data management plans. https://doi.org/10.15497/rda00039
