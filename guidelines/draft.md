@@ -727,7 +727,7 @@ and an automatic check.
   persistent IRIs for the vocabulary and its concepts (§2.3.1), a description with
   [MOD](https://fair-impact.github.io/MOD/index-en.html) (§2.2.3), the crosswalks published as SSSOM
   (§2.3.2), and publication in a Semantic Artefact Catalogue (§2.4.1), with a FAIRness check such as
-  FOOPS! or [O'FAIRe](https://github.com/agroportal/fairness) (§2.5.2). Existing catalogues to consider are
+  [FOOPS!](https://doi.org/10.5281/zenodo.14767999) or [O'FAIRe](https://github.com/agroportal/fairness) (§2.5.2). Existing catalogues to consider are
   [OntoPortal](https://ontoportal.org/) instances and the [TIB Terminology Service](https://terminology.tib.eu/ts),
   with registration in [FAIRsharing](https://fairsharing.org/) (TF-2026 §2.6).
 - **2B, Mapping.** The API catalogues and contracts make it possible to map the connections between
@@ -824,7 +824,9 @@ and an automatic check.
 - FAIR-IMPACT. *Metadata for Ontology Description* (MOD). https://fair-impact.github.io/MOD/index-en.html
 - FAIRsharing. https://fairsharing.org/ · OntoPortal. https://ontoportal.org/ · TIB Terminology Service.
   https://terminology.tib.eu/ts · O'FAIRe, ontology FAIRness evaluator. https://github.com/agroportal/fairness ·
-  FOOPS!, FAIR ontology assessment (OEG, Universidad Politécnica de Madrid).
+  Garijo, D., & Poveda-Villalón, M. *FOOPS!: An Ontology Pitfall Scanner for the FAIR Principles*
+  (software, v0.4.0, 2026). https://doi.org/10.5281/zenodo.14767999 · https://github.com/oeg-upm/fair_ontologies
+  (its public demo was not reachable in December 2026).
 - LinkML, Linked Data Modeling Language. https://linkml.io/
 - MLCommons. *Croissant Format Specification*, version 1.0 (2024). https://docs.mlcommons.org/croissant/docs/croissant-spec.html
 - OSTrails. *FAIR Testing Interoperability Framework* (FAIR-IF). https://ostrails.eu/fair-if
