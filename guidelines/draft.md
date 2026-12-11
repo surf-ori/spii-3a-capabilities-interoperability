@@ -147,15 +147,15 @@ interoperability team, or is added to Part C in this draft.
 
 | TF-2026 | Level | What it asks of an EOSC Node | In these guidelines |
 |---|---|---|---|
-| 2.1.1 | critical | Data as RDF, or machine-readable descriptions of the structure and meaning of non-RDF data (for example CSVW or JSON-LD for tables) | Proposal: data-level semantics are outside Part B (section 1.4); for the team to decide |
-| 2.1.2 | useful | Machine-readable dataset descriptions for machine learning, such as Croissant | Added: G4.6 |
+| 2.1.1 | critical | Data as RDF, or machine-readable descriptions of the structure and meaning of non-RDF data (for example [CSVW](https://csvw.org/) or JSON-LD for tables) | Proposal: data-level semantics are outside Part B (section 1.4); for the team to decide |
+| 2.1.2 | useful | Machine-readable dataset descriptions for machine learning, such as [Croissant](https://docs.mlcommons.org/croissant/docs/croissant-spec.html) | Added: G4.6 |
 | 2.1.3 | critical | Machine-readable metadata for every dataset | Covered: F1–F3, IR1–IR4 |
 | 2.1.4 | important | Mappings between data structures, values and vocabularies | Added: G3.7 |
 | 2.1.5 | important | Semantic bundles: data with schema, vocabulary links, mappings, provenance and catalogue metadata, for example as RO-Crate | Partly: F3 (RO-Crate, under discussion), G3.5 |
 | 2.2.1 | critical | The latest DCAT as baseline for datasets, catalogues and data services, reusing application profiles (DCAT-AP and others); for DataCite or schema.org, a mapping to DCAT | Partly: F3 (DCAT for data), G2.6 (data services, now important); proposal: a DCAT mapping for DataCite and schema.org records |
 | 2.2.2 | critical | Vocabularies and identifier schemes as IRIs: SPDX, ROR, ORCID, RAiD, PIDINST; community SKOS vocabularies; CDIF universals | Covered: F1, IR1, IR2, IR4; universals not yet |
 | 2.2.3 | important | CodeMeta for software, MOD for semantic artefacts, SKG-IF for exchange between knowledge graphs | Partly: F3 (CodeMeta), G2.6; proposal: SKG-IF; MOD for the SPII vocabularies (section 11) |
-| 2.2.5 | useful | SHACL or LinkML shapes alongside an application profile, for automatic validation | Added: G3.4, section 9 |
+| 2.2.5 | useful | SHACL or [LinkML](https://linkml.io/) shapes alongside an application profile, for automatic validation | Added: G3.4, section 9 |
 | 2.3.1 | critical | Unique, persistent identifiers for mapping specifications, semantic artefacts and their elements | Added: G3.7; for the SPII vocabularies, section 11 |
 | 2.3.2 | important | SSSOM for simple mappings, with the FAIR mappings metadata model | Added: G3.7 |
 | 2.3.4 | important | Mappings published in a mapping registry | Added: G3.7, once the Federation offers a registry |
@@ -517,7 +517,7 @@ testable" (§3.1).
 - **G3.3 Consumer first (important).** A contract is designed with the tools that consume it.
 - **G3.4 Testable (important).** A contract can be tested automatically, for example with the Data
   Contract CLI, which DURF uses. Where the schema is an RDF application profile, the contract links its
-  [SHACL](https://www.w3.org/TR/shacl/) or LinkML shapes, so that every record can be validated against
+  [SHACL](https://www.w3.org/TR/shacl/) or [LinkML](https://linkml.io/) shapes, so that every record can be validated against
   the profile (TF-2026 §2.2.5). *Check:* run the contract's tests; validate sample records against the
   shapes. *Effort:* ④ (once, in a pipeline).
 - **G3.5 Community standards inside (important).** Where a community standard exists, the contract
@@ -599,8 +599,9 @@ service. A tool can offer an MCP server as code (a package an agent runs locally
   states it in a form AI crawlers read.
   *Check:* read `robots.txt` and parse the file it points to. *Effort:* ① (a file and a line in
   `robots.txt`), or ② for the link.
-- **G4.6 Datasets ready for AI (useful).** Datasets meant for machine learning carry a Croissant
-  description in JSON-LD (MLCommons): their files, record sets, fields and how they relate, so that AI
+- **G4.6 Datasets ready for AI (useful).** Datasets meant for machine learning carry a
+  [Croissant](https://docs.mlcommons.org/croissant/docs/croissant-spec.html) description in JSON-LD
+  (MLCommons, version 1.0): their files, record sets, fields and how they relate, so that AI
   tools read them the same way (TF-2026 §2.1.2, §3.2). *Check:* the landing page or the RO-Crate contains
   a Croissant description that parses. *Effort:* ① or ②.
 - **G4.7 Traceable agent work (useful).** When an agent makes a hand-over or produces metadata, a mapping
@@ -685,7 +686,7 @@ applicable. A person is still needed for what cannot be seen from outside, such 
 kept. The report itself is machine-readable and kept with the infrastructure it is about, so that others
 can reuse it: TF-2026 asks the same of FAIRness assessments (§2.5.2), with the
 [Data Quality Vocabulary](https://www.w3.org/TR/vocab-dqv/) or the FAIR Testing Interoperability
-Framework (FAIR-IF) of the OSTrails project. Because TF-2026 offers its recommendations as a
+Framework ([FAIR-IF](https://ostrails.eu/fair-if)) of the OSTrails project. Because TF-2026 offers its recommendations as a
 self-assessment for EOSC Nodes, 3B can include the node recommendations of section 1.6 as an EOSC module.
 
 Checking is also a way to help good open standards spread. When the report shows whether a tool's LDN
@@ -726,7 +727,9 @@ and an automatic check.
   persistent IRIs for the vocabulary and its concepts (§2.3.1), a description with
   [MOD](https://fair-impact.github.io/MOD/index-en.html) (§2.2.3), the crosswalks published as SSSOM
   (§2.3.2), and publication in a Semantic Artefact Catalogue (§2.4.1), with a FAIRness check such as
-  FOOPS! or O'FAIRe (§2.5.2).
+  FOOPS! or [O'FAIRe](https://github.com/agroportal/fairness) (§2.5.2). Existing catalogues to consider are
+  [OntoPortal](https://ontoportal.org/) instances and the [TIB Terminology Service](https://terminology.tib.eu/ts),
+  with registration in [FAIRsharing](https://fairsharing.org/) (TF-2026 §2.6).
 - **2B, Mapping.** The API catalogues and contracts make it possible to map the connections between
   infrastructures automatically, instead of asking everyone to fill them in.
 - **3B, Interoperability Assessment Tool.** Every recommendation has a *Check*: 3B takes an address and
@@ -764,7 +767,8 @@ and an automatic check.
 8. Which gaps with TF-2026 (section 1.6) does the interoperability team take up in Part B: data-level
    semantics, DCAT application profiles and a DCAT mapping for DataCite and schema.org, SKG-IF, CDIF
    universals?
-9. Do we publish the SPII vocabularies in a Semantic Artefact Catalogue, and which one?
+9. Do we publish the SPII vocabularies in a Semantic Artefact Catalogue, and which one (an OntoPortal
+   instance, the TIB Terminology Service), and register them in FAIRsharing?
 10. Which Dutch catalogue registers the services (G2.5), and who maintains the guidelines?
 
 ## References
@@ -818,6 +822,12 @@ and an automatic check.
 - RFC 9728, *OAuth 2.0 Protected Resource Metadata*. https://www.rfc-editor.org/rfc/rfc9728
 - RO-Crate. https://www.researchobject.org/ro-crate/
 - FAIR-IMPACT. *Metadata for Ontology Description* (MOD). https://fair-impact.github.io/MOD/index-en.html
+- FAIRsharing. https://fairsharing.org/ · OntoPortal. https://ontoportal.org/ · TIB Terminology Service.
+  https://terminology.tib.eu/ts · O'FAIRe, ontology FAIRness evaluator. https://github.com/agroportal/fairness ·
+  FOOPS!, FAIR ontology assessment (OEG, Universidad Politécnica de Madrid).
+- LinkML, Linked Data Modeling Language. https://linkml.io/
+- MLCommons. *Croissant Format Specification*, version 1.0 (2024). https://docs.mlcommons.org/croissant/docs/croissant-spec.html
+- OSTrails. *FAIR Testing Interoperability Framework* (FAIR-IF). https://ostrails.eu/fair-if
 - Mapping Commons. *SSSOM*, https://mapping-commons.github.io/sssom/ · *FAIR mappings schema*,
   https://mapping-commons.github.io/fair-mappings-schema/
 - RSL Technical Steering Committee. *Really Simple Licensing* (RSL) 1.0, Recommendation (2025). https://rslstandard.org/rsl
@@ -831,5 +841,5 @@ and an automatic check.
   https://www.w3.org/TR/activitystreams-core/ · *ActivityPub* (2018). https://www.w3.org/TR/activitypub/ ·
   *Describing Linked Datasets with the VoID Vocabulary* (2011). https://www.w3.org/TR/void/ ·
   *Shapes Constraint Language* (SHACL, 2017). https://www.w3.org/TR/shacl/ · *Data Quality Vocabulary*
-  (2016). https://www.w3.org/TR/vocab-dqv/
+  (2016). https://www.w3.org/TR/vocab-dqv/ · *CSV on the Web* (CSVW). https://csvw.org/
 - The other standards named in Part B link to their sources there.
