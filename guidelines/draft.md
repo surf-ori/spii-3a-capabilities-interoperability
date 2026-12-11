@@ -152,7 +152,7 @@ interoperability team, or is added to Part C in this draft.
 | 2.1.3 | critical | Machine-readable metadata for every dataset | Covered: F1–F3, IR1–IR4 |
 | 2.1.4 | important | Mappings between data structures, values and vocabularies | Added: G3.7 |
 | 2.1.5 | important | Semantic bundles: data with schema, vocabulary links, mappings, provenance and catalogue metadata, for example as RO-Crate | Partly: F3 (RO-Crate, under discussion), G3.5 |
-| 2.2.1 | critical | The latest DCAT as baseline for datasets, catalogues and data services, reusing application profiles (DCAT-AP and others); for DataCite or schema.org, a mapping to DCAT | Partly: F3 (DCAT for data), G2.6 (data services, now important); proposal: a DCAT mapping for DataCite and schema.org records |
+| 2.2.1 | critical | The latest DCAT as baseline for datasets, catalogues and data services, reusing application profiles (DCAT-AP and others); for DataCite or schema.org, a mapping to DCAT | Partly: F3 (DCAT for data; for publications the OpenAIRE profile of DataCite that the EOSC EU Node requires), G2.6 (data services, now important); proposal: a DCAT mapping for DataCite and schema.org records |
 | 2.2.2 | critical | Vocabularies and identifier schemes as IRIs: SPDX, ROR, ORCID, RAiD, PIDINST; community SKOS vocabularies; CDIF universals | Covered: F1, IR1, IR2, IR4; universals not yet |
 | 2.2.3 | important | CodeMeta for software, MOD for semantic artefacts, SKG-IF for exchange between knowledge graphs | Partly: F3 (CodeMeta), G2.6; proposal: SKG-IF; MOD for the SPII vocabularies (section 11) |
 | 2.2.5 | useful | SHACL or [LinkML](https://linkml.io/) shapes alongside an application profile, for automatic validation | Added: G3.4, section 9 |
@@ -265,13 +265,31 @@ identifiers.
 - **Recommended format:** JSON-LD as the serialisation for exchanging metadata. *(under discussion)*
   RO-Crate where a set of related resources is exchanged as one package. This concerns the interface
   only: an infrastructure need not store its metadata as linked data.
-- **Recommended schemas:** DCAT for research data; DataCite for publications (with Crossref elements
-  where needed); CodeMeta for software; schema.org may also apply.
+- **Recommended schemas:** DCAT for research data; CodeMeta for software; schema.org may also apply.
+  *(under discussion, changed in draft 0.3)* For publications, and for every research product that should
+  be findable in EOSC: the OpenAIRE Guidelines, as their profile for the kind of system:
+  [literature repositories](https://guidelines.openaire.eu/en/latest/literature/index.html) (version 4, an
+  application profile of DataCite with OpenAIRE elements, OAI-PMH `metadataPrefix` `oai_openaire`),
+  [data archives](https://guidelines.openaire.eu/en/latest/data/index.html) (based on DataCite, alongside
+  DCAT), and CRIS systems (OpenAIRE Guidelines for CRIS Managers, CERIF). DataCite remains the basis of these
+  profiles and of DOI registration.
 - **Important:** in addition, schema.org in JSON-LD for discovery, for example embedded in the landing
   page.
 - *Notes:* crosswalks between metadata schemas exist or are being developed (for example between
   DataCite and schema.org by TS4NFDI). They are useful, but information may get lost; the minimal set
   (F2) limits that loss.
+- *Why the OpenAIRE Guidelines (draft 0.3):* the working document of 22 November recommends "DataCite for
+  publications (supplemented with Crossref elements where needed)", without further argument; its sources
+  (the CDIF checklist and TF-2026 §2.2.1) do not prescribe it. EOSC does prescribe a format. The
+  [EOSC Federation Handbook](https://doi.org/10.5281/zenodo.18454649) (version 2, January 2026) makes the Resource Catalogues capability (FC-2) mandatory for
+  every EOSC Node, lists the [Registration of EOSC Research Product Catalogues in the EOSC EU Node](https://doi.org/10.5281/zenodo.23495147) among the mandatory guidelines (Annex 1), and says that the
+  Federation references publications through OpenAIRE (§5.2.1). That guideline (version 3.3, October 2026)
+  requires research product catalogues to offer OAI-PMH, to expose records that follow "the OpenAIRE
+  Guidelines, co-designed by the repository community as DataCite schema application profile" (version
+  4.1, `oai_openaire`), and to register as a data source in [OpenAIRE PROVIDE](https://provide.openaire.eu/).
+  Catalogues run by the OpenAIRE Graph, such as the Netherlands Research Portal, comply by default. The DURF
+  project is aligning Dutch repositories and CRIS systems on these guidelines; DURF was not represented in
+  the workshop of 4 November. This change is proposed to the interoperability team.
 - **Check:** the landing page embeds JSON-LD (schema.org), or links a metadata record with
   `describedby` (G1.3) that parses as JSON-LD in one of the recommended schemas.
 - **Effort:** ② (embedded JSON-LD in the page template) or ① (a JSON-LD file per resource, linked).
@@ -292,7 +310,8 @@ routes below serve different purposes and complement each other:
 
 - retrieve the metadata of one resource: metadata embedded in or linked from the landing page; FAIR
   Signposting;
-- harvest a collection: OAI-PMH (used by Zenodo, among others); a sitemap;
+- harvest a collection: OAI-PMH (used by Zenodo, among others), for EOSC with the OpenAIRE profile
+  `oai_openaire` (see F3); a sitemap;
 - query metadata: an API endpoint documented with OpenAPI; a SPARQL endpoint;
 - send notifications about new or changed resources: COAR Notify;
 - advertise which interfaces are available: FAIRiCat.
@@ -711,7 +730,9 @@ rules in a shared tool rather than a tool of their own.
 The dataset of Open Science components in the Netherlands (Bey, 2026, v0.1) lists 112 components. For 39
 it records integration points; the most frequent are REST (11), JSON (9), OAI-PMH (7), JSON-LD (7), RDF (7)
 and XML (5), with OpenID Connect (3) and SAML (1) for access and Linked Data Notifications (1) for
-notifications. None mentions Signposting, an API catalogue, data contracts or MCP. The EOSC Federation
+notifications. None mentions Signposting, an API catalogue, data contracts or MCP. Many Dutch repositories
+already deliver to the OpenAIRE Graph, and through it to the Netherlands Research Portal; the EOSC EU Node
+counts catalogues run by the OpenAIRE Graph as compliant (F3). The EOSC Federation
 Hackathon tools list no discovery file yet for SURF as the Dutch national node (observed early December
 2026). Part B builds on what
 many already do (OAI-PMH, JSON-LD); Part C asks for something new, and should come with examples, templates
@@ -744,6 +765,10 @@ and an automatic check.
 - **Part C.** Draft 0.1 (8 December 2026) came from notes by Maurice Vanderfeesten (SURF) and a meeting with
   the GORC/MaLDReTH task force; the meeting of the SPII core group on 9 December 2026 added the two layers,
   the pragmatic effort levels and agent access.
+- **The DURF project** (data governance for a federated repository ecosystem) was not represented in the
+  workshop of 4 November. Draft 0.3 brings in its alignment on the OpenAIRE Guidelines for publications,
+  data archives and CRIS systems (F3), backed by the EOSC Federation Handbook and the EOSC EU Node's
+  registration guideline.
 - **Draft 0.3** (11 December 2026) added the registered well-known addresses, Event Notifications in
   Value-Adding Networks and Linked Data Notifications, the Solid Protocol, RSL and ARD, and the automatic
   checks of section 9, so that adopting these open standards becomes a checkable step; and the comparison
@@ -764,7 +789,8 @@ and an automatic check.
 6. Which checks can 3B run automatically (section 9), which need a person, and does 3B build on the EOSC
    Federation Hackathon tools, for example by contributing SPII rules to them?
 7. Do we explore researcher-controlled pods (Solid) in a pilot (section 7)?
-8. Which gaps with TF-2026 (section 1.6) does the interoperability team take up in Part B: data-level
+8. Does the interoperability team take over the change in F3 (the OpenAIRE Guidelines for publications,
+   as the EOSC EU Node requires), and which gaps with TF-2026 (section 1.6) does it take up in Part B: data-level
    semantics, DCAT application profiles and a DCAT mapping for DataCite and schema.org, SKG-IF, CDIF
    universals?
 9. Do we publish the SPII vocabularies in a Semantic Artefact Catalogue, and which one (an OntoPortal
@@ -786,6 +812,8 @@ and an automatic check.
   https://durf-project.github.io/durf-data-mesh-architecture/
 - *Event Notifications in Value-Adding Networks*. Living document, eds. P. Hochstenbach, M. Vander Sande,
   R. Dedecker, P. Walk, M. Klein and H. Van de Sompel. https://www.eventnotifications.net
+- EOSC Association. *EOSC Federation Handbook*, version 2.0
+  (30 January 2026). Zenodo. https://doi.org/10.5281/zenodo.18454649
 - EOSC AAI Architecture 2025. Zenodo. https://doi.org/10.5281/zenodo.15388270
 - EOSC Federation Hackathon tools (Discover, Compare), version 1.0. https://resources-dev.earth-data.eu/hackathon/
 - EOSC Node Discovery, reference implementation of EOSC node capability discovery (PHP).
@@ -800,6 +828,8 @@ and an automatic check.
   (2023-12-04). https://journal.code4lib.org/articles/17823 · https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/
 - IANA. *Well-Known URIs* register. https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml
 - GORC International Model, version 1.1 (RDA, 2024). https://doi.org/10.15497/RDA00119
+- Manghi, P., Athanasiou, S., Karmas, T., & Szegedi, P. (2026). *Registration of EOSC Research Product Catalogues in
+  the EOSC EU Node* (Version 3.3). Zenodo. https://doi.org/10.5281/zenodo.23495147
 - Manghi, P., & Bloisi, G. (2026). *Registration of EOSC Service Catalogues in the EOSC EU Node* (Version 7.2).
   Zenodo. https://doi.org/10.5281/zenodo.23494460
 - Model Context Protocol. *Specification*. https://modelcontextprotocol.io/specification · *MCP Registry*.
@@ -810,6 +840,8 @@ and an automatic check.
   https://openid.net/specs/openid-connect-discovery-1_0.html
 - Povey, M. (2026). *EOSC Node DCAT Service Catalogue Implementation Guide* (blog, 13 July 2026).
   https://www.marcus-povey.co.uk/2026/07/13/eosc-node-dcat-service-catalogue-implementation-guide/
+- OpenAIRE. *OpenAIRE Guidelines* (literature repositories v4, data archives, CRIS managers).
+  https://guidelines.openaire.eu/en/latest/ · OpenAIRE PROVIDE. https://provide.openaire.eu/
 - PRISM, Platform for Research Infrastructure Synergy Mapping (MaLDReTH II).
   https://github.com/adammoore/maldreth-infrastructure-interactions
 - RDA DMP Common Standard for machine-actionable data management plans. https://doi.org/10.15497/rda00039
