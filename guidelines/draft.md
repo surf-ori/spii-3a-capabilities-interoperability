@@ -1,18 +1,21 @@
 # SPII Practical Interoperability Guidelines
 
-**Deliverable 3A of SPII · Draft 0.2 · 10 December 2026**
+**Deliverable 3A of SPII · Draft 0.3 · 11 December 2026**
 
 > **Status: draft for discussion.** Nothing here is agreed yet. This draft brings together two
 > pieces of work:
 >
 > - **Part B, the FAIR metadata recommendations,** follows the working document *Connecting Dutch
 >   Open Science Infrastructures: creating a practical pathway to interoperability* (version
->   22 November 2026) of the SPII interoperability team (see section 11). Items marked
+>   22 November 2026) of the SPII interoperability team (see section 12). Items marked
 >   *(under discussion)* are still open there. The final version of that document is expected at
 >   the end of December 2026; this part will follow it.
 > - **Part C, interoperability between tools** (discovery, description, data contracts, agent
 >   access), comes from draft 0.1 of these guidelines (8 December 2026) and the meeting of the SPII
->   core group on 9 December 2026.
+>   core group on 9 December 2026. Draft 0.3 (11 December 2026) adds the open standards that make
+>   Part C checkable: registered well-known addresses, Event Notifications with Linked Data
+>   Notifications, the Solid Protocol, Really Simple Licensing (RSL) and Agentic Resource Discovery
+>   (ARD), and a new section 9 on checking automatically.
 >
 > This combined text was drafted with AI assistance (Claude) by Maurice Vanderfeesten (SURF). Give
 > feedback through the [issue tracker](https://github.com/surf-ori/spii-3a-capabilities-interoperability/issues).
@@ -148,11 +151,12 @@ recommendations of Part B work in practice between machines:
 
 | Part C element | Makes possible in Part B |
 |---|---|
-| G1 Discovery: API catalogue, FAIRiCat, Signposting | **A1**: the routes to retrieve, harvest and query metadata can be found by machines; **F3**: the metadata record of a resource is found from its landing page |
+| G1 Discovery: API catalogue, FAIRiCat, Signposting, LDN inbox, registered well-known addresses | **A1**: the routes to retrieve, harvest and query metadata can be found by machines (ResourceSync for bulk); **F3**: the metadata record of a resource is found from its landing page |
 | G2 Service description (EOSC profile) | **F** for the infrastructure itself: the service is findable and placed on the landscape |
-| G3 Open data contracts (ODCS) | **A1** how access is obtained, **IR2** access status and licence, **IR3** conditions, **F3** schema: per exchange, as a promise |
-| G4 Agent access (MCP) | **A1** one more route, for AI agents, under the infrastructure's control |
+| G3 Open data contracts (ODCS, Event Notifications) | **A1** how access is obtained, **IR2** access status and licence, **IR3** conditions, **F3** schema: per exchange, as a promise |
+| G4 Agent access (MCP, ARD, RSL) | **A1** one more route, for AI agents, under the infrastructure's control; **IR2** the licence, also for AI use |
 | Section 7, access across the seam | **A** for the researcher: signed in once, with the rights needed |
+| Section 9, checking automatically | Every *Check* of Parts B and C, run from an address by 3B |
 
 ---
 
@@ -341,6 +345,14 @@ interaction types as in PRISM.
 **Aim.** A tool, or a researcher's agent, can find out from another tool's address alone what that tool
 offers and which tools it works with, without a central registry.
 
+**Two kinds of address.** A *well-known address* (`/.well-known/…`, [RFC 8615](https://www.rfc-editor.org/rfc/rfc8615))
+says something about the whole site: its interfaces, its sign-in, its contact for security problems.
+Signposting says something about one research object, on its landing page. G1 uses both: the API
+catalogue for the site, Signposting for each object. The guidelines only use well-known addresses that are
+in the [IANA register](https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml), and invent
+none. There is no registered address for data contracts or for a service description, so these are listed
+in the API catalogue (G1.2, G1.4).
+
 - **G1.1 API catalogue (critical).** A tool publishes a catalogue of its machine interfaces at
   `/.well-known/api-catalog`, as a Link Set (`application/linkset+json`, RFC 9264), following RFC 9727.
   Per interface: human-readable documentation (`service-doc`), machine-readable description such as an
@@ -361,14 +373,38 @@ offers and which tools it works with, without a central registry.
 - **G1.4 Interoperability partners (important).** A tool lists, next to its own interfaces, the data
   contracts (G3) it offers and the ones it consumes, with the tools at the other end. These links make
   the network visible. *Check:* follow the links to the partners' catalogues. *Effort:* ①.
-- **G1.5 Routing tables (useful).** A tool keeps a table of compatible services by harvesting its
+- **G1.5 An inbox for notifications (important).** A tool that takes part in hand-overs by notification
+  (G3.6) has a [Linked Data Notifications](https://www.w3.org/TR/ldn/) (LDN) inbox, and makes it
+  discoverable as [Event Notifications in Value-Adding Networks](https://www.eventnotifications.net)
+  describes (§7.1): a link with relation `http://www.w3.org/ns/ldp#inbox` on its home page or landing pages,
+  as a `<link>` element, an HTTP `Link` header or in their RDF description. A link with relation
+  `https://eventnotifications.net/profile` names the community profile the inbox follows, such as COAR
+  Notify (§7.3). The tool also lists the inbox and its service description in its API catalogue, as Event
+  Notifications suggests for service descriptions (§7.4).
+  *Check:* find the inbox link from the address, and fetch the inbox (an LDN inbox answers a GET with the
+  list of notifications it accepted, or refuses access). *Effort:* ② for the link; ④ for the inbox itself.
+- **G1.6 Routing tables (useful).** A tool keeps a table of compatible services by harvesting its
   partners' catalogues, adds a link to its own catalogue when it starts using another tool's contract,
-  and may announce the new relation with a notification (COAR Notify *Announce Relationship*).
-  *Check:* links are found in both directions. *Effort:* ①, with ④ for notifications.
+  and may announce the new relation with a notification (an *Announce* in Event Notifications; COAR
+  Notify *Announce Relationship*). *Check:* links are found in both directions. *Effort:* ①, with ④ for
+  notifications.
+- **G1.7 Registered well-known addresses where they apply (useful).** Where a tool offers one of these
+  functions, it publishes it at the registered address, so that others find it without being told:
+  - `/.well-known/resourcesync`: a [ResourceSync](https://www.openarchives.org/rs/1.1/resourcesync)
+    Source Description (ANSI/NISO Z39.99-2017), for synchronising resources and metadata in bulk with
+    resource lists, change lists and dumps (bulk exchange of metadata is left for a later version, section 1.4);
+  - `/.well-known/void`: a [VoID](https://www.w3.org/TR/void/) description of a Linked Data set or
+    SPARQL endpoint;
+  - `/.well-known/openid-configuration` and `/.well-known/oauth-protected-resource`
+    ([RFC 9728](https://www.rfc-editor.org/rfc/rfc9728)) for sign-in and protected APIs (section 7, G4.4);
+  - `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)): whom to tell about
+    a security problem.
+
+  *Check:* fetch each address; a 404 is fine when the tool does not offer the function. *Effort:* ① each.
 
 *Open questions.* No FAIR Signposting or FAIRiCat link relation points from one service to a service it
 exchanges data with: an `item` with a `profile` for data contracts, or a new relation proposed to the
-Signposting community? Is a well-known address for the service description itself needed?
+Signposting community?
 
 ### G2. Tool and service description
 
@@ -388,6 +424,11 @@ the catalogues of the EOSC Nodes and placed on the SPII landscape.
   description links the API catalogue (G1.1), the data contracts (G3) and any MCP server (G4). *Effort:* ①.
 - **G2.5 Registration (important).** The tool is registered in the catalogue of an EOSC Node (for the
   Netherlands: to be decided), from which the EOSC EU Node harvests it.
+- **G2.6 Endpoints and software (useful).** Each endpoint in the API catalogue can also be described as a
+  [`dcat:DataService`](https://www.w3.org/TR/vocab-dcat-3/#Class:Data_Service) (DCAT 3, the vocabulary
+  F3 recommends for datasets), with its endpoint URL, its endpoint description (the OpenAPI document) and
+  the datasets it serves. The software behind the tool is described with CodeMeta, as F3 recommends for
+  software, so that its version and licence are known. *Effort:* ①.
 
 *Open questions.* Where do the SPII fields go in the EOSC profile: as tags, alternative identifiers or a
 proposed extension? Which Dutch catalogue registers the services?
@@ -413,12 +454,28 @@ the ORI data engineers at SURF.
 - **G3.4 Testable (important).** A contract can be tested automatically, for example with the Data
   Contract CLI, which DURF uses. *Check:* run the contract's tests. *Effort:* ④ (once, in a pipeline).
 - **G3.5 Community standards inside (important).** Where a community standard exists, the contract
-  points to it: the RDA DMP Common Standard for machine-actionable DMPs, RO-Crate for packaging,
-  COAR Notify for the hand-over between a repository and a review service.
+  points to it: OpenAPI for the endpoint and its schema; ODRL for conditions that go beyond a licence (IR3);
+  the RDA DMP Common Standard for machine-actionable DMPs; RO-Crate for packaging; DataCite relation types
+  for links between research objects.
+- **G3.6 Hand-overs as notifications (important).** Not every exchange is a table of data. When the
+  hand-over is a request or an announcement between two services ("review this preprint", "this dataset
+  is now archived"), the contract follows the patterns of
+  [Event Notifications in Value-Adding Networks](https://www.eventnotifications.net): Linked Data
+  Notifications that carry [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/) messages,
+  either one-way (*Announce*; *Create*, *Update*, *Remove*) or as request and response (*Offer*, answered
+  with *Accept* or *Reject*; *Undo*). For repositories and review services, [COAR Notify](https://coar-notify.net)
+  is the community profile that implements these patterns. The contract names the pattern, the profile and
+  the inbox (G1.5); where the notification carries or points to data, ODCS describes that data.
+  *Check:* the inbox and its profile are found, and the contract names a pattern. *Effort:* ④.
 
-*Open questions.* ODCS was designed for tabular data products: does it fit hand-overs such as "send this
-publication to a review service", or does a contract point to COAR Notify there? Which custom properties
-does SPII define, and under which names?
+*ActivityPub.* Event Notifications use the vocabulary of [ActivityPub](https://www.w3.org/TR/activitypub/)
+(Activity Streams 2.0), but not its social model of actors that follow each other. A tool may also offer an
+ActivityPub actor, for example so that people can follow new deposits from the Fediverse; the guidelines do
+not require it.
+
+*Open questions.* Event Notifications has not yet written its section on describing an LDN target, the
+service that receives notifications (§10). A data contract per inbox, as in G3.6, could fill that gap: does
+SPII propose it to the editors? Which custom properties does SPII define in ODCS, and under which names?
 
 ### G4. Agent access (AI readiness)
 
@@ -437,16 +494,36 @@ service. A tool can offer an MCP server as code (a package an agent runs locally
 - **G4.2 Point to it (useful).** The tool lists its MCP server in its API catalogue (G1.1), with its
   `server.json` as the machine-readable description, and in its service description (G2.4); a landing page
   may point to it with Signposting. An agent that lands on the tool then finds the entrance meant for it.
-  *Check:* the catalogue links an MCP server description that parses. *Effort:* ① for the pointer.
+  To be found by agents that do not read API catalogues, the tool can also publish an
+  [Agentic Resource Discovery](https://agenticresourcediscovery.org/spec/) document at
+  `/.well-known/ard.json` (earlier `/.well-known/ai-catalog.json`), which lists MCP servers and agents by
+  media type. A tool that offers an agent of its own, rather than an MCP server, describes it with an A2A
+  agent card at `/.well-known/agent-card.json`, a registered address. ARD comes from an industry working
+  group and its address is not registered with IANA (December 2026), so the API catalogue stays the
+  required route and ARD is an addition.
+  *Check:* the catalogue, and `ard.json` where present, link an MCP server description that parses.
+  *Effort:* ① for the pointers.
 - **G4.3 Contracts behind the tools (useful).** Each MCP tool refers to the data contract (G3) of the
   exchange it performs, so an agent knows what it gets, in which schema, under which licence and access.
-- **G4.4 Access and limits (useful).** Remote MCP servers use OAuth 2.1 for authorisation, in line with
-  section 7; the infrastructure can ask agents to sign in and set limits, instead of being scraped.
+- **G4.4 Access and limits (useful).** Remote MCP servers use OAuth 2.1 for authorisation and publish
+  their protected resource metadata at `/.well-known/oauth-protected-resource` (RFC 9728), as the MCP
+  specification asks, so that an agent finds where to sign in (section 7). The infrastructure can ask
+  agents to sign in and set limits, instead of being scraped. *Check:* fetch the metadata. *Effort:* ③–④.
+- **G4.5 Terms for AI use (useful).** A tool says in machine-readable form what AI systems may do with its
+  content, with [Really Simple Licensing](https://rslstandard.org/rsl) (RSL 1.0): a `license.xml` file
+  that permits or prohibits uses such as `ai-train` (training), `ai-input` (use in answers, for example
+  through retrieval), `ai-all` and `search`, and can refer to an open licence such as Creative Commons.
+  It points to the file with a `License:` line in `robots.txt`, or with a `<link rel="license"
+  type="application/rsl+xml">` in its pages. RSL does not replace the licence of the content (IR2); it
+  states it in a form AI crawlers read.
+  *Check:* read `robots.txt` and parse the file it points to. *Effort:* ① (a file and a line in
+  `robots.txt`), or ② for the link.
 
-*Open questions.* There is no settled standard yet for finding an MCP server from a website (proposals
-exist for a well-known server description); which link relation does G4.2 use? How do infrastructures
-keep open access for people and for responsible agents while managing load? Is G4 part of version 0.5,
-or a topic for the conference on 10 February 2027 (the fourth track on AI)?
+*Open questions.* There is no settled standard yet for finding an MCP server from a website: the API
+catalogue, ARD and proposals within MCP itself overlap. Which does 3B check, and which link relation does
+G4.2 use on a landing page? How do infrastructures keep open access for people and for responsible agents
+while managing load, and is RSL the way to say it? Is G4 part of version 0.5, or a topic for the conference
+on 10 February 2027 (the fourth track on AI)?
 
 ## 7. Access across the seam
 
@@ -458,7 +535,17 @@ When the researcher moves from one tool to the next, access comes along. Tools t
 - **important:** let one tool act for the researcher at the next tool with a scoped token, for the rights
   that the data contract names, instead of asking the researcher to copy files;
 - **important:** say in the data contract which access applies (open, after sign-in, after approval),
-  with the access status of IR2.
+  with the access status of IR2;
+- **important:** publish the sign-in configuration at the registered addresses
+  (`/.well-known/openid-configuration` from OpenID Connect Discovery 1.0, and
+  `/.well-known/oauth-protected-resource` for a protected API, RFC 9728), so that another tool or an agent
+  finds out how to sign in without manual set-up;
+- **useful, to explore:** let researchers keep their own research objects in a personal data store. The
+  [Solid Protocol](https://solidproject.org/TR/protocol) gives each researcher a *pod* and a WebID; tools
+  get access to the pod with Solid-OIDC and the access rules the researcher sets, and the pod has an LDN
+  inbox of its own. In the terms of Event Notifications, a pod is a Data Node and the tools that act on it
+  are Service Nodes. The Solid Protocol is a draft report of a W3C Community Group (version 0.11.0, May
+  2024), not a W3C standard.
 
 ## 8. Worked examples
 
@@ -470,12 +557,46 @@ catalogues. With G4, the researcher can also ask an agent: "set up storage for t
 the agent finds both MCP servers through the catalogues and makes the hand-over under the contract.
 
 **Publish → review.** A repository publishes a contract "request review" that points to COAR Notify's
-*Request Review* pattern (research object type: publication; interaction type: web service; from Publish
-to Review). The review service fetches the publication by following the Signposting links on its landing
-page (G1.3), reads its metadata (F3) with DOI, licence and access status (F1, IR2), and announces the
-finished review back with *Announce Review*.
+*Request Review* pattern, an *Offer* in the terms of Event Notifications (research object type:
+publication; interaction type: web service; from Publish to Review). The repository finds the review
+service's inbox from its address (G1.5) and sends the offer. The review service accepts, fetches the
+publication by following the Signposting links on its landing page (G1.3), reads its metadata (F3) with
+DOI, licence and access status (F1, IR2), and announces the finished review to the repository's inbox with
+*Announce Review*.
 
-## 9. Where we start
+**Pod → services.** [Hochstenbach, Verborgh and Van de Sompel (2023)](https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/)
+show the decentralised version at work: Event Notifications implemented on a Solid server, with an
+orchestration service (Koreografeye) that processes the notifications by rules, in an experiment that
+extracts citations and relays them. The same building blocks appear in COAR Notify and in the NDE-Usable
+programme of Dutch memory institutions.
+
+## 9. Checking it automatically
+
+Every *Check* in Parts B and C starts from an address. Given the address of a tool, or of one of its
+landing pages, the Interoperability Assessment Tool (3B) is meant to run these steps:
+
+| Step | What 3B fetches | For | What it reports |
+|---|---|---|---|
+| 1 | `/.well-known/api-catalog` | G1.1 | Link Set found and parsed; documentation and description per interface |
+| 2 | The service description it links | G1.2, G2 | Valid against the EOSC profile; 2A ids present |
+| 3 | The data contracts it links | G1.4, G3 | ODCS parses and validates; the fields of G3.2 present |
+| 4 | A landing page | G1.3, F1–F3, IR2 | Signposting links; metadata in a recommended schema; licence |
+| 5 | The inbox link and its profile | G1.5, G3.6 | LDN inbox found; Event Notifications profile named |
+| 6 | Registered well-known addresses | G1.7, section 7 | ResourceSync, VoID, sign-in configuration, security contact: present or not |
+| 7 | MCP server description, `ard.json`, `agent-card.json` | G4.2, G4.4 | Found and parsed; protected resource metadata |
+| 8 | `robots.txt` and the RSL file it names | G4.5 | `License:` line found; RSL parses |
+
+The result is a report per recommendation: found and valid, found but not valid, not found, or not
+applicable. A person is still needed for what cannot be seen from outside, such as whether a contract is
+kept.
+
+Checking is also a way to help good open standards spread. When the report shows whether a tool's LDN
+inbox, its Event Notifications profile or its ResourceSync description can be found, implementing them
+becomes a visible step towards interoperability rather than extra work nobody sees. An experimental tool
+from an EOSC hackathon already checks services from their address in a similar way and can serve as a
+starting point for 3B.
+
+## 10. Where we start
 
 The dataset of Open Science components in the Netherlands (Bey, 2026, v0.1) lists 112 components. For 39
 it records integration points; the most frequent are REST (11), JSON (9), OAI-PMH (7), JSON-LD (7), RDF (7)
@@ -484,7 +605,7 @@ notifications. None mentions Signposting, an API catalogue, data contracts or MC
 many already do (OAI-PMH, JSON-LD); Part C asks for something new, and should come with examples, templates
 and an automatic check.
 
-## 10. Relation to the other SPII deliverables
+## 11. Relation to the other SPII deliverables
 
 - **1A/1B, Values and Principles.** The guidelines put the principles into practice for interoperability,
   in particular a seamless experience for the researcher.
@@ -494,9 +615,10 @@ and an automatic check.
 - **2B, Mapping.** The API catalogues and contracts make it possible to map the connections between
   infrastructures automatically, instead of asking everyone to fill them in.
 - **3B, Interoperability Assessment Tool.** Every recommendation has a *Check*: 3B takes an address and
-  checks what can be checked automatically, so that an assessment does not depend on filling in a form.
+  checks what can be checked automatically (section 9), so that an assessment does not depend on filling
+  in a form.
 
-## 11. The making of these guidelines
+## 12. The making of these guidelines
 
 - **Part B.** A first version was composed in a workshop on 4 November 2026 with Jason Maassen, Walter
   Baccinelli, Vedran Kasalica, Jasper Bedaux, Carlos Martinez, Rory Macneil and Maurits van der Graaf, and
@@ -504,20 +626,28 @@ and an automatic check.
 - **Part C.** Draft 0.1 (8 December 2026) came from notes by Maurice Vanderfeesten (SURF) and a meeting with
   the GORC/MaLDReTH task force; the meeting of the SPII core group on 9 December 2026 added the two layers,
   the pragmatic effort levels and agent access.
+- **Draft 0.3** (11 December 2026) added the registered well-known addresses, Event Notifications in
+  Value-Adding Networks and Linked Data Notifications, the Solid Protocol, RSL and ARD, and the automatic
+  checks of section 9, so that adopting these open standards becomes a checkable step.
 
-## 12. Open questions for the working group
+## 13. Open questions for the working group
 
 1. Do the levels critical, important and useful work for Part C as they do for Part B?
 2. Which link relation points from a tool to its partner tools (G1.4) and to its MCP server (G4.2)?
 3. Where do the SPII fields go in the EOSC service profile (G2), and do we propose an extension?
-4. Does ODCS fit non-tabular hand-overs, or do we combine it with COAR Notify and RO-Crate (G3)?
+4. Do we propose a data contract per inbox to the editors of Event Notifications, for their section on
+   describing LDN targets (G3.6)?
 5. Is agent access (G4) part of version 0.5, and how do infrastructures balance openness and control over
-   AI bots?
-6. Which checks can 3B run automatically, and which need a person?
-7. Which Dutch catalogue registers the services (G2.5), and who maintains the guidelines?
+   AI bots: through the API catalogue, ARD, RSL, or all three?
+6. Which checks can 3B run automatically (section 9), which need a person, and which existing validators
+   can 3B build on?
+7. Do we explore researcher-controlled pods (Solid) in a pilot (section 7)?
+8. Which Dutch catalogue registers the services (G2.5), and who maintains the guidelines?
 
 ## References
 
+- *Agentic Resource Discovery* (ARD), specification. https://agenticresourcediscovery.org/spec/
+- A2A. *Agent2Agent Protocol*, agent card at `/.well-known/agent-card.json`.
 - Bey, T. (2026). *Open Science components in the Netherlands digital research ecosystem* (Version 0.1)
   [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.20509749
 - Bitol (LF AI & Data). *Open Data Contract Standard* (ODCS), v3.2.0. https://github.com/bitol-io/open-data-contract-standard
@@ -526,24 +656,43 @@ and an automatic check.
 - COAR. *COAR Notify*. https://coar-notify.net · *COAR Vocabularies*. https://vocabularies.coar-repositories.org/
 - DURF project. *Data governance for a federated repository ecosystem* (draft).
   https://durf-project.github.io/durf-data-mesh-architecture/
+- *Event Notifications in Value-Adding Networks*. Living document, eds. P. Hochstenbach, M. Vander Sande,
+  R. Dedecker, P. Walk, M. Klein and H. Van de Sompel. https://www.eventnotifications.net
 - EOSC AAI Architecture 2025. Zenodo. https://doi.org/10.5281/zenodo.15388270
 - EOSC service catalogue specifications, v2.0.0. https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0
 - Baumann, K., Cecconi, B., Doerr, M., et al. (2026). *Practical Semantic Interoperability recommendations for the
   EOSC Federation* (TF-2026). Zenodo. https://doi.org/10.5281/zenodo.22831063
+- Hochstenbach, P., Verborgh, R., & Van de Sompel, H. (2023). Using Event Notifications, Solid and
+  Orchestration for Decentralizing and Decoupling Scholarly Communication. *Code4Lib Journal*, 58.
+  https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/
+- IANA. *Well-Known URIs* register. https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml
 - GORC International Model, version 1.1 (RDA, 2024). https://doi.org/10.15497/RDA00119
 - Manghi, P., & Bloisi, G. (2026). *Registration of EOSC Service Catalogues in the EOSC EU Node* (Version 7.2).
   Zenodo. https://doi.org/10.5281/zenodo.23494460
 - Model Context Protocol. *Specification*. https://modelcontextprotocol.io/specification · *MCP Registry*.
   https://github.com/modelcontextprotocol/registry
+- NISO. *ResourceSync Framework Specification* (ANSI/NISO Z39.99-2017).
+  https://www.openarchives.org/rs/1.1/resourcesync
+- OpenID Foundation. *OpenID Connect Discovery 1.0*.
 - PRISM, Platform for Research Infrastructure Synergy Mapping (MaLDReTH II).
   https://github.com/adammoore/maldreth-infrastructure-interactions
 - RDA DMP Common Standard for machine-actionable data management plans. https://doi.org/10.15497/rda00039
+- RFC 8615, *Well-Known Uniform Resource Identifiers*. https://www.rfc-editor.org/rfc/rfc8615
+- RFC 9116, *A File Format to Aid in Security Vulnerability Disclosure* (security.txt).
+  https://www.rfc-editor.org/rfc/rfc9116
 - RFC 9264 (Linkset). https://www.rfc-editor.org/rfc/rfc9264
 - RFC 9727, *api-catalog: A Well-Known URI and Link Relation to Help Discovery of APIs*.
   https://www.rfc-editor.org/rfc/rfc9727
+- RFC 9728, *OAuth 2.0 Protected Resource Metadata*. https://www.rfc-editor.org/rfc/rfc9728
 - RO-Crate. https://www.researchobject.org/ro-crate/
+- RSL Technical Steering Committee. *Really Simple Licensing* (RSL) 1.0, Recommendation (2025). https://rslstandard.org/rsl
 - Signposting. *FAIR Signposting Profile* and *FAIRiCat*. https://signposting.org/FAIR/ · https://signposting.org/FAIRiCat/
+- Solid Community Group. *Solid Protocol*, version 0.11.0 (draft community group report, 2024).
+  https://solidproject.org/TR/protocol
 - SPII 2A. *Research landscape taxonomy*, draft 0.5. https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/
 - SPII interoperability team. *Connecting Dutch Open Science Infrastructures: creating a practical pathway to
   interoperability*, working document, version 22 November 2026 (not published).
+- W3C. *Linked Data Notifications* (2017). https://www.w3.org/TR/ldn/ · *Activity Streams 2.0* (2017).
+  https://www.w3.org/TR/activitystreams-core/ · *ActivityPub* (2018). https://www.w3.org/TR/activitypub/ ·
+  *Describing Linked Datasets with the VoID Vocabulary* (2011). https://www.w3.org/TR/void/
 - The other standards named in Part B link to their sources there.
