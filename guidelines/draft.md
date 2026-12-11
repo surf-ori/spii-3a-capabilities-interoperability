@@ -402,6 +402,15 @@ in the API catalogue (G1.2, G1.4).
 
   *Check:* fetch each address; a 404 is fine when the tool does not offer the function. *Effort:* ① each.
 
+  *EOSC Nodes.* An infrastructure that is an EOSC Node, such as a national node, also publishes the
+  node discovery file that the EOSC Federation hackathons work with: a JSON file at
+  `/.well-known/eosc-federation/node` that lists the node's capabilities (resource catalogue, service
+  catalogue, sign-in and others), each with its status, endpoints and API description, found through a link
+  with relation `https://w3id.org/eosc/federation/node` or at that address
+  ([EOSC Node Discovery](https://gitlab.com/aria-php/eosc-node-discovery)). It plays the same role for a
+  node as the API catalogue for a tool. It is a working convention of the EOSC Federation, not (yet)
+  registered with IANA.
+
 *Open questions.* No FAIR Signposting or FAIRiCat link relation points from one service to a service it
 exchanges data with: an `item` with a `profile` for data contracts, or a new relation proposed to the
 Signposting community?
@@ -593,6 +602,7 @@ landing pages, the Interoperability Assessment Tool (3B) is meant to run these s
 | 6 | Registered well-known addresses | G1.7, section 7 | ResourceSync, VoID, sign-in configuration, security contact: present or not |
 | 7 | MCP server description, `ard.json`, `agent-card.json` | G4.2, G4.4 | Found and parsed; protected resource metadata |
 | 8 | `robots.txt` and the RSL file it names | G4.5 | `License:` line found; RSL parses |
+| 9 | For an EOSC Node: its discovery file | G1.7 | Found, valid, declared endpoints answer |
 
 The result is a report per recommendation: found and valid, found but not valid, not found, or not
 applicable. A person is still needed for what cannot be seen from outside, such as whether a contract is
@@ -600,16 +610,29 @@ kept.
 
 Checking is also a way to help good open standards spread. When the report shows whether a tool's LDN
 inbox, its Event Notifications profile or its ResourceSync description can be found, implementing them
-becomes a visible step towards interoperability rather than extra work nobody sees. An experimental tool
-from an EOSC hackathon already checks services from their address in a similar way and can serve as a
-starting point for 3B.
+becomes a visible step towards interoperability rather than extra work nobody sees.
+
+**An example to learn from.** The [EOSC Federation Hackathon tools](https://resources-dev.earth-data.eu/hackathon/)
+(version 1.0, hosted by the EOSC Node Data Terra) already work this way for EOSC Nodes. *Discover* takes an
+address and finds the node's discovery file: at an address that was given or registered, through a link
+relation, or at the well-known address. It runs 15 numbered rules, and for each shows the verdict (passed,
+warning, failed, not measured), what is checked, what was observed and the sources the rule rests on. It
+gives a level from 0 to 5 with a next step, tries the declared endpoints with a limited number of requests
+without scoring them, and exports the evidence as CSV. *Compare* sets the metadata of research products and
+services of several nodes side by side, property by property, against the profile of the EOSC EU Node. The
+rules are presented as working assumptions, a contribution to the Architecture & Federating Policies Working
+Group of the EOSC Federation. 3B can follow the same design: numbered rules, each with its sources; a verdict
+per rule; a level with a next step; evidence that can be exported. The SPII checks could also become extra
+rules in a shared tool rather than a tool of their own.
 
 ## 10. Where we start
 
 The dataset of Open Science components in the Netherlands (Bey, 2026, v0.1) lists 112 components. For 39
 it records integration points; the most frequent are REST (11), JSON (9), OAI-PMH (7), JSON-LD (7), RDF (7)
 and XML (5), with OpenID Connect (3) and SAML (1) for access and Linked Data Notifications (1) for
-notifications. None mentions Signposting, an API catalogue, data contracts or MCP. Part B builds on what
+notifications. None mentions Signposting, an API catalogue, data contracts or MCP. The EOSC Federation
+Hackathon tools list no discovery file yet for SURF as the Dutch national node (observed early December
+2026). Part B builds on what
 many already do (OAI-PMH, JSON-LD); Part C asks for something new, and should come with examples, templates
 and an automatic check.
 
@@ -647,8 +670,8 @@ and an automatic check.
    describing LDN targets (G3.6)?
 5. Is agent access (G4) part of version 0.5, and how do infrastructures balance openness and control over
    AI bots: through the API catalogue, ARD, RSL, or all three?
-6. Which checks can 3B run automatically (section 9), which need a person, and which existing validators
-   can 3B build on?
+6. Which checks can 3B run automatically (section 9), which need a person, and does 3B build on the EOSC
+   Federation Hackathon tools, for example by contributing SPII rules to them?
 7. Do we explore researcher-controlled pods (Solid) in a pilot (section 7)?
 8. Which Dutch catalogue registers the services (G2.5), and who maintains the guidelines?
 
@@ -668,6 +691,9 @@ and an automatic check.
 - *Event Notifications in Value-Adding Networks*. Living document, eds. P. Hochstenbach, M. Vander Sande,
   R. Dedecker, P. Walk, M. Klein and H. Van de Sompel. https://www.eventnotifications.net
 - EOSC AAI Architecture 2025. Zenodo. https://doi.org/10.5281/zenodo.15388270
+- EOSC Federation Hackathon tools (Discover, Compare), version 1.0. https://resources-dev.earth-data.eu/hackathon/
+- EOSC Node Discovery, reference implementation of EOSC node capability discovery (PHP).
+  https://gitlab.com/aria-php/eosc-node-discovery
 - EOSC service catalogue specifications, v2.0.0. https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0
 - Baumann, K., Cecconi, B., Doerr, M., et al. (2026). *Practical Semantic Interoperability recommendations for the
   EOSC Federation* (TF-2026). Zenodo. https://doi.org/10.5281/zenodo.22831063
