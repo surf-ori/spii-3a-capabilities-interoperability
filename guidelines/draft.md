@@ -15,7 +15,8 @@
 >   core group on 9 December 2026. Draft 0.3 (11 December 2026) adds the open standards that make
 >   Part C checkable: registered well-known addresses, Event Notifications with Linked Data
 >   Notifications, the Solid Protocol, Really Simple Licensing (RSL) and Agentic Resource Discovery
->   (ARD), and a new section 9 on checking automatically.
+>   (ARD), a new section 9 on checking automatically, and a comparison with the EOSC recommendations of
+>   TF-2026 (section 1.6).
 >
 > This combined text was drafted with AI assistance (Claude) by Maurice Vanderfeesten (SURF). Give
 > feedback through the [issue tracker](https://github.com/surf-ori/spii-3a-capabilities-interoperability/issues).
@@ -128,6 +129,52 @@ First outlines for maintenance and governance, for the conference: the guideline
 realigned when EOSC guidelines change; an editorial board decides on feedback and new versions; the
 guidelines stay bottom-up and community-driven, and could be hosted by an existing body, such as the
 Dutch interoperability network of the three TDCCs, with a funded community manager or secretariat.
+
+### 1.6 Alignment with EOSC: the TF-2026 recommendations
+
+The aim is that Dutch Open Science infrastructures are as compliant with EOSC as possible. TF-2026, the
+recommendations of the semantic interoperability subgroup of the EOSC Association task force on
+technical and semantic interoperability (Baumann et al., 2026), is the most concrete EOSC text for this.
+It uses the same three levels as these guidelines (critical, important, useful), addresses each
+recommendation to the EOSC Nodes (N), the EOSC Federation (F) or the EOSC Association (A), and says its
+recommendations can serve as a self-assessment for current and future EOSC Nodes. Its core principle
+is "what is sent is what is understood".
+
+Part B already follows TF-2026 §2.2.1 and §2.2.2. The table below compares all 17 recommendations to the
+EOSC Nodes with these guidelines. *Covered* means a recommendation here asks for the same; *partly*
+means it asks for less; *proposal* means it is not yet in these guidelines and is proposed to the SPII
+interoperability team, or is added to Part C in this draft.
+
+| TF-2026 | Level | What it asks of an EOSC Node | In these guidelines |
+|---|---|---|---|
+| 2.1.1 | critical | Data as RDF, or machine-readable descriptions of the structure and meaning of non-RDF data (for example CSVW or JSON-LD for tables) | Proposal: data-level semantics are outside Part B (section 1.4); for the team to decide |
+| 2.1.2 | useful | Machine-readable dataset descriptions for machine learning, such as Croissant | Added: G4.6 |
+| 2.1.3 | critical | Machine-readable metadata for every dataset | Covered: F1–F3, IR1–IR4 |
+| 2.1.4 | important | Mappings between data structures, values and vocabularies | Added: G3.7 |
+| 2.1.5 | important | Semantic bundles: data with schema, vocabulary links, mappings, provenance and catalogue metadata, for example as RO-Crate | Partly: F3 (RO-Crate, under discussion), G3.5 |
+| 2.2.1 | critical | The latest DCAT as baseline for datasets, catalogues and data services, reusing application profiles (DCAT-AP and others); for DataCite or schema.org, a mapping to DCAT | Partly: F3 (DCAT for data), G2.6 (data services, now important); proposal: a DCAT mapping for DataCite and schema.org records |
+| 2.2.2 | critical | Vocabularies and identifier schemes as IRIs: SPDX, ROR, ORCID, RAiD, PIDINST; community SKOS vocabularies; CDIF universals | Covered: F1, IR1, IR2, IR4; universals not yet |
+| 2.2.3 | important | CodeMeta for software, MOD for semantic artefacts, SKG-IF for exchange between knowledge graphs | Partly: F3 (CodeMeta), G2.6; proposal: SKG-IF; MOD for the SPII vocabularies (section 11) |
+| 2.2.5 | useful | SHACL or LinkML shapes alongside an application profile, for automatic validation | Added: G3.4, section 9 |
+| 2.3.1 | critical | Unique, persistent identifiers for mapping specifications, semantic artefacts and their elements | Added: G3.7; for the SPII vocabularies, section 11 |
+| 2.3.2 | important | SSSOM for simple mappings, with the FAIR mappings metadata model | Added: G3.7 |
+| 2.3.4 | important | Mappings published in a mapping registry | Added: G3.7, once the Federation offers a registry |
+| 2.4.1 | critical | Semantic artefacts that a node produces or uses are managed through a Semantic Artefact Catalogue (SAC) | Proposal: for vocabularies made in the Netherlands, including those of SPII (section 11) |
+| 2.4.2 | critical | A SAC uses RDF standards, persistent identifiers and a public SPARQL endpoint | Applies to infrastructures that run a vocabulary service |
+| 2.4.3 | critical | A SAC offers a standard API (at least Dublin Core; preferably MOD-API) | As 2.4.2 |
+| 2.4.4 | critical | A SAC has content governance and curation | As 2.4.2 |
+| 2.4.5 | useful | A SAC monitors and improves, with a sustainability statement and an editorial charter | As 2.4.2 |
+
+TF-2026 makes 11 recommendations to the EOSC Federation, among them a mapping registry (2.3.3), FAIRness
+guidelines and assessment services for semantic artefacts (2.5.1, 2.5.2), a validation ecosystem
+(2.5.4), a list of endorsed SACs (2.6.2) and a governance body and working group on semantic
+interoperability (2.6.1, 2.6.3). The Dutch infrastructures can contribute to these through SPII: 3B as
+an assessment service whose results others can reuse (section 9), the SPII vocabularies as endorsed
+semantic artefacts (section 11), and the governance of these guidelines (section 1.5) as a counterpart of
+the EOSC working group. Two of its prospective recommendations support Part C directly: "contracts and
+shared governance of federated semantic services to keep the services provided by nodes comparable and
+testable" (§3.1, see G3), and a minimal disclosure profile for outputs made with AI assistance (§3.2,
+see G4.7).
 
 ## 2. Two layers, one network
 
@@ -403,13 +450,15 @@ in the API catalogue (G1.2, G1.4).
   *Check:* fetch each address; a 404 is fine when the tool does not offer the function. *Effort:* ① each.
 
   *EOSC Nodes.* An infrastructure that is an EOSC Node, such as a national node, also publishes the
-  node discovery file that the EOSC Federation hackathons work with: a JSON file at
-  `/.well-known/eosc-federation/node` that lists the node's capabilities (resource catalogue, service
-  catalogue, sign-in and others), each with its status, endpoints and API description, found through a link
-  with relation `https://w3id.org/eosc/federation/node` or at that address
-  ([EOSC Node Discovery](https://gitlab.com/aria-php/eosc-node-discovery)). It plays the same role for a
-  node as the API catalogue for a tool. It is a working convention of the EOSC Federation, not (yet)
-  registered with IANA.
+  node discovery file that the EOSC catalogue hackathons work with: a JSON file that lists the node's
+  capabilities (resource catalogue, service catalogue, sign-in and others), each with its status,
+  endpoints and API description, at `/.well-known/eosc-federation/node`. It plays the same role for a
+  node as the API catalogue for a tool. The format comes from the "service capability discovery" of the
+  EOSC Beyond project; the address was chosen at the first hackathon and is, in the words of its
+  organiser, "in no way official" ([Povey, 2026](https://www.marcus-povey.co.uk/2026/07/13/eosc-node-dcat-service-catalogue-implementation-guide/)).
+  The [EOSC Node Discovery](https://gitlab.com/aria-php/eosc-node-discovery) library also accepts a
+  link with relation `https://w3id.org/eosc/federation/node`, but that identifier does not resolve yet
+  (December 2026), and the address is not registered with IANA.
 
 *Open questions.* No FAIR Signposting or FAIRiCat link relation points from one service to a service it
 exchanges data with: an `item` with a `profile` for data contracts, or a new relation proposed to the
@@ -433,11 +482,15 @@ the catalogues of the EOSC Nodes and placed on the SPII landscape.
   description links the API catalogue (G1.1), the data contracts (G3) and any MCP server (G4). *Effort:* ①.
 - **G2.5 Registration (important).** The tool is registered in the catalogue of an EOSC Node (for the
   Netherlands: to be decided), from which the EOSC EU Node harvests it.
-- **G2.6 Endpoints and software (useful).** Each endpoint in the API catalogue can also be described as a
-  [`dcat:DataService`](https://www.w3.org/TR/vocab-dcat-3/#Class:Data_Service) (DCAT 3, the vocabulary
-  F3 recommends for datasets), with its endpoint URL, its endpoint description (the OpenAPI document) and
-  the datasets it serves. The software behind the tool is described with CodeMeta, as F3 recommends for
-  software, so that its version and licence are known. *Effort:* ①.
+- **G2.6 DCAT for services, CodeMeta for software (important).** Each endpoint in the API catalogue is
+  also described as a [`dcat:DataService`](https://www.w3.org/TR/vocab-dcat-3/#Class:Data_Service)
+  (DCAT 3), with its endpoint URL, its endpoint description (the OpenAPI document) and the datasets it
+  serves. TF-2026 makes DCAT the critical baseline for datasets, catalogues and data services (§2.2.1),
+  and notes that the European Commission counts EOSC as a data space, where DCAT is required. For the
+  service description itself, the hackathon mapping from the EOSC service profile to DCAT and JSON-LD
+  is a starting point ([Povey, 2026](https://www.marcus-povey.co.uk/2026/07/13/eosc-node-dcat-service-catalogue-implementation-guide/);
+  a proof of concept, not canonical). The software behind the tool is described with CodeMeta, as F3
+  and TF-2026 (§2.2.3) recommend, so that its version and licence are known. *Effort:* ①.
 
 *Open questions.* Where do the SPII fields go in the EOSC profile: as tags, alternative identifiers or a
 proposed extension? Which Dutch catalogue registers the services?
@@ -448,7 +501,9 @@ proposed extension? Which Dutch catalogue registers the services?
 research objects, in which format and schema, at which endpoint, with which access, under which licence,
 how fresh and complete, and how you can check it. Because it is a contract, the way the information is
 delivered does not change without notice. This follows the data-mesh approach of the DURF project and
-the ORI data engineers at SURF.
+the ORI data engineers at SURF. TF-2026 sees the same need at EOSC level: "contracts and shared
+governance of federated semantic services to keep the services provided by nodes comparable and
+testable" (§3.1).
 
 - **G3.1 A contract per exchange (critical).** For every exchange a tool offers, it publishes a data
   contract in the [Open Data Contract Standard](https://github.com/bitol-io/open-data-contract-standard)
@@ -461,7 +516,10 @@ the ORI data engineers at SURF.
   policy. In this way the FAIR recommendations of Part B are written into every exchange.
 - **G3.3 Consumer first (important).** A contract is designed with the tools that consume it.
 - **G3.4 Testable (important).** A contract can be tested automatically, for example with the Data
-  Contract CLI, which DURF uses. *Check:* run the contract's tests. *Effort:* ④ (once, in a pipeline).
+  Contract CLI, which DURF uses. Where the schema is an RDF application profile, the contract links its
+  [SHACL](https://www.w3.org/TR/shacl/) or LinkML shapes, so that every record can be validated against
+  the profile (TF-2026 §2.2.5). *Check:* run the contract's tests; validate sample records against the
+  shapes. *Effort:* ④ (once, in a pipeline).
 - **G3.5 Community standards inside (important).** Where a community standard exists, the contract
   points to it: OpenAPI for the endpoint and its schema; ODRL for conditions that go beyond a licence (IR3);
   the RDA DMP Common Standard for machine-actionable DMPs; RO-Crate for packaging; DataCite relation types
@@ -478,6 +536,15 @@ the ORI data engineers at SURF.
   the links (G1.3). The contract names the pattern, the profile and the inbox (G1.5); where the receiver
   then fetches data, ODCS describes that data.
   *Check:* the inbox and its profile are found, and the contract names a pattern. *Effort:* ④.
+
+- **G3.7 Mappings where schemas differ (important).** When the two sides of an exchange use different
+  schemas or vocabularies, the contract links the mapping between them. Simple correspondences are
+  published in [SSSOM](https://mapping-commons.github.io/sssom/), with SKOS mapping relations by default;
+  crosswalks that transform records are described with the
+  [FAIR mappings metadata model](https://mapping-commons.github.io/fair-mappings-schema/). Mappings and
+  the elements they map have unique, persistent identifiers, and are published in a mapping registry once
+  the EOSC Federation offers one (TF-2026 §2.3). *Check:* the mapping file parses and every mapped element
+  is an IRI. *Effort:* ① (a TSV file with a YAML header).
 
 *ActivityPub.* Event Notifications use the vocabulary of [ActivityPub](https://www.w3.org/TR/activitypub/)
 (Activity Streams 2.0), but for a different purpose: ActivityPub notifications are about what people do,
@@ -532,6 +599,14 @@ service. A tool can offer an MCP server as code (a package an agent runs locally
   states it in a form AI crawlers read.
   *Check:* read `robots.txt` and parse the file it points to. *Effort:* ① (a file and a line in
   `robots.txt`), or ② for the link.
+- **G4.6 Datasets ready for AI (useful).** Datasets meant for machine learning carry a Croissant
+  description in JSON-LD (MLCommons): their files, record sets, fields and how they relate, so that AI
+  tools read them the same way (TF-2026 §2.1.2, §3.2). *Check:* the landing page or the RO-Crate contains
+  a Croissant description that parses. *Effort:* ① or ②.
+- **G4.7 Traceable agent work (useful).** When an agent makes a hand-over or produces metadata, a mapping
+  or an annotation, the result records which tool or model made it, from which inputs, in which version,
+  and whether a person reviewed it, for example with PROV-O, as TF-2026 proposes for outputs made with AI
+  assistance (§3.2). *Effort:* ④.
 
 *Open questions.* There is no settled standard yet for finding an MCP server from a website: the API
 catalogue, ARD and proposals within MCP itself overlap. Which does 3B check, and which link relation does
@@ -603,10 +678,15 @@ landing pages, the Interoperability Assessment Tool (3B) is meant to run these s
 | 7 | MCP server description, `ard.json`, `agent-card.json` | G4.2, G4.4 | Found and parsed; protected resource metadata |
 | 8 | `robots.txt` and the RSL file it names | G4.5 | `License:` line found; RSL parses |
 | 9 | For an EOSC Node: its discovery file | G1.7 | Found, valid, declared endpoints answer |
+| 10 | Sample metadata records, against the SHACL shapes of their profile | F3, G3.4 | Conforms, or which constraints fail |
 
 The result is a report per recommendation: found and valid, found but not valid, not found, or not
 applicable. A person is still needed for what cannot be seen from outside, such as whether a contract is
-kept.
+kept. The report itself is machine-readable and kept with the infrastructure it is about, so that others
+can reuse it: TF-2026 asks the same of FAIRness assessments (§2.5.2), with the
+[Data Quality Vocabulary](https://www.w3.org/TR/vocab-dqv/) or the FAIR Testing Interoperability
+Framework (FAIR-IF) of the OSTrails project. Because TF-2026 offers its recommendations as a
+self-assessment for EOSC Nodes, 3B can include the node recommendations of section 1.6 as an EOSC module.
 
 Checking is also a way to help good open standards spread. When the report shows whether a tool's LDN
 inbox, its Event Notifications profile or its ResourceSync description can be found, implementing them
@@ -642,7 +722,11 @@ and an automatic check.
   in particular a seamless experience for the researcher.
 - **2A, Landscape.** Research object types, research activities, the EOSC crosswalk and the PRISM
   interaction types come from the 2A taxonomy. The landscape helps an infrastructure find the neighbours
-  it needs to be interoperable with.
+  it needs to be interoperable with. The taxonomy is itself a semantic artefact, so TF-2026 applies to it:
+  persistent IRIs for the vocabulary and its concepts (§2.3.1), a description with
+  [MOD](https://fair-impact.github.io/MOD/index-en.html) (§2.2.3), the crosswalks published as SSSOM
+  (§2.3.2), and publication in a Semantic Artefact Catalogue (§2.4.1), with a FAIRness check such as
+  FOOPS! or O'FAIRe (§2.5.2).
 - **2B, Mapping.** The API catalogues and contracts make it possible to map the connections between
   infrastructures automatically, instead of asking everyone to fill them in.
 - **3B, Interoperability Assessment Tool.** Every recommendation has a *Check*: 3B takes an address and
@@ -659,7 +743,11 @@ and an automatic check.
   the pragmatic effort levels and agent access.
 - **Draft 0.3** (11 December 2026) added the registered well-known addresses, Event Notifications in
   Value-Adding Networks and Linked Data Notifications, the Solid Protocol, RSL and ARD, and the automatic
-  checks of section 9, so that adopting these open standards becomes a checkable step.
+  checks of section 9, so that adopting these open standards becomes a checkable step; and the comparison
+  with TF-2026 (section 1.6), with G2.6, G3.4, G3.7, G4.6 and G4.7 as its consequences.
+- **AI assistance.** In line with TF-2026's proposal for a minimal disclosure (§3.2): the text was drafted
+  with Claude (Anthropic) from the sources named in each section; the sources and links were checked by
+  fetching them; the working group has not yet reviewed draft 0.3.
 
 ## 13. Open questions for the working group
 
@@ -673,7 +761,11 @@ and an automatic check.
 6. Which checks can 3B run automatically (section 9), which need a person, and does 3B build on the EOSC
    Federation Hackathon tools, for example by contributing SPII rules to them?
 7. Do we explore researcher-controlled pods (Solid) in a pilot (section 7)?
-8. Which Dutch catalogue registers the services (G2.5), and who maintains the guidelines?
+8. Which gaps with TF-2026 (section 1.6) does the interoperability team take up in Part B: data-level
+   semantics, DCAT application profiles and a DCAT mapping for DataCite and schema.org, SKG-IF, CDIF
+   universals?
+9. Do we publish the SPII vocabularies in a Semantic Artefact Catalogue, and which one?
+10. Which Dutch catalogue registers the services (G2.5), and who maintains the guidelines?
 
 ## References
 
@@ -695,8 +787,10 @@ and an automatic check.
 - EOSC Node Discovery, reference implementation of EOSC node capability discovery (PHP).
   https://gitlab.com/aria-php/eosc-node-discovery
 - EOSC service catalogue specifications, v2.0.0. https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0
-- Baumann, K., Cecconi, B., Doerr, M., et al. (2026). *Practical Semantic Interoperability recommendations for the
-  EOSC Federation* (TF-2026). Zenodo. https://doi.org/10.5281/zenodo.22831063
+- Baumann, K., Cecconi, B., Doerr, M., Gonzalez, E., Homo, J., Jonquet, C., Jouneau, T., Kesäniemi, J.,
+  Kokkinaki, A., Marek, J., Med, M., Micsik, A., Pierkot, C., SANTORO, M., & Wichorowski, M. (2026).
+  *Practical Semantic Interoperability recommendations for the EOSC Federation* (TF-2026). Zenodo.
+  https://doi.org/10.5281/zenodo.22831063
 - Hochstenbach, P., Verborgh, R., & Van de Sompel, H. (2023). Using Event Notifications, Solid and
   Orchestration for Decentralizing and Decoupling Scholarly Communication. *Code4Lib Journal*, 58
   (2023-12-04). https://journal.code4lib.org/articles/17823 · https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/
@@ -710,6 +804,8 @@ and an automatic check.
   https://www.openarchives.org/rs/1.1/resourcesync
 - OpenID Foundation. *OpenID Connect Discovery 1.0 incorporating errata set 2* (final, 15 December 2023).
   https://openid.net/specs/openid-connect-discovery-1_0.html
+- Povey, M. (2026). *EOSC Node DCAT Service Catalogue Implementation Guide* (blog, 13 July 2026).
+  https://www.marcus-povey.co.uk/2026/07/13/eosc-node-dcat-service-catalogue-implementation-guide/
 - PRISM, Platform for Research Infrastructure Synergy Mapping (MaLDReTH II).
   https://github.com/adammoore/maldreth-infrastructure-interactions
 - RDA DMP Common Standard for machine-actionable data management plans. https://doi.org/10.15497/rda00039
@@ -721,6 +817,9 @@ and an automatic check.
   https://www.rfc-editor.org/rfc/rfc9727
 - RFC 9728, *OAuth 2.0 Protected Resource Metadata*. https://www.rfc-editor.org/rfc/rfc9728
 - RO-Crate. https://www.researchobject.org/ro-crate/
+- FAIR-IMPACT. *Metadata for Ontology Description* (MOD). https://fair-impact.github.io/MOD/index-en.html
+- Mapping Commons. *SSSOM*, https://mapping-commons.github.io/sssom/ · *FAIR mappings schema*,
+  https://mapping-commons.github.io/fair-mappings-schema/
 - RSL Technical Steering Committee. *Really Simple Licensing* (RSL) 1.0, Recommendation (2025). https://rslstandard.org/rsl
 - Signposting. *FAIR Signposting Profile* and *FAIRiCat*. https://signposting.org/FAIR/ · https://signposting.org/FAIRiCat/
 - Solid Community Group. *Solid Protocol*, version 0.11.0 (draft community group report, 2024).
@@ -730,5 +829,7 @@ and an automatic check.
   interoperability*, working document, version 22 November 2026 (not published).
 - W3C. *Linked Data Notifications* (2017). https://www.w3.org/TR/ldn/ · *Activity Streams 2.0* (2017).
   https://www.w3.org/TR/activitystreams-core/ · *ActivityPub* (2018). https://www.w3.org/TR/activitypub/ ·
-  *Describing Linked Datasets with the VoID Vocabulary* (2011). https://www.w3.org/TR/void/
+  *Describing Linked Datasets with the VoID Vocabulary* (2011). https://www.w3.org/TR/void/ ·
+  *Shapes Constraint Language* (SHACL, 2017). https://www.w3.org/TR/shacl/ · *Data Quality Vocabulary*
+  (2016). https://www.w3.org/TR/vocab-dqv/
 - The other standards named in Part B link to their sources there.
