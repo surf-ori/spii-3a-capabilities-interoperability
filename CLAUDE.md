@@ -37,7 +37,7 @@ already on the spii-overview page.
 - English throughout.
 - No application code here. Besides `.github/` configuration and these context files, the repo
   holds the draft guidelines: `guidelines/draft.md` is the source text, `guidelines/index.html`
-  renders it with a copy of marked v12.0.2 (`guidelines/marked.min.js`, MIT). Edit the Markdown, not the page. `explore/index.html` is an interactive explainer of the draft with a guided tour; it loads the wheel (`spii-wheel.js`) from the SPII design system, `explore/tour.js` from the SPII 2A site, and the 2A taxonomy, so keep its tool and contract examples in step with the draft. The draft was written
+  renders it with a copy of marked v12.0.2 (`guidelines/marked.min.js`, MIT). Edit the Markdown, not the page. `guidelines/linkmap.js` (no dependencies) gives every part, section and recommendation an anchor (`g1-2` for G1.2; headings keep their slug ids), turns references such as G1.2, F3, IR2, Part B or "section 7" into internal links, marks links internal (§, blue) or external (↗), and draws the link map: the side card in `index.html` (Map button next to Feedback, off by default on small screens, follows the reader's place) and the embeddable `guidelines/map.html` (`?embed=1`). So write references in the draft as plain text in those forms; they are linked automatically. `explore/index.html` is an interactive explainer of the draft with a guided tour; it loads the wheel (`spii-wheel.js`) from the SPII design system, `explore/tour.js` from the SPII 2A site, and the 2A taxonomy, so keep its tool and contract examples in step with the draft. The draft was written
   with AI assistance; keep the status note at its top until the working group adopts a version.
 
 ## Look and navigation

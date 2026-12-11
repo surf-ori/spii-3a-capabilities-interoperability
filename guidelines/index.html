@@ -7,10 +7,12 @@
 <meta name="description" content="SPII 3A Practical Interoperability Guidelines, draft 0.3: FAIR metadata recommendations, decentralised tool discovery, tool and service description, open data contracts.">
 <link rel="icon" type="image/svg+xml" href="https://surf-ori.github.io/spii-design-system/assets/favicon.svg">
 <link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
+<link rel="stylesheet" href="linkmap.css">
 <script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
 <script src="marked.min.js"></script><!-- marked v12.0.2, MIT licence, see its header -->
+<script src="linkmap.js"></script>
 <style>
-  :root{ --bg:#f6f4ec; --surface:#ffffff; --text:#161f18; --text-muted:#4d5850; --accent:var(--spii-3a-ink, #1f5c43); --border:#d9d4c3; }
+  :root{ --bg:#f6f4ec; --surface:#ffffff; --text:#161f18; --text-muted:#4d5850; --accent:var(--spii-3a-ink, #1f5c43); --border:#d9d4c3; --map-w:440px; }
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f; --accent:var(--spii-3a-ink, #59b98a); --border:#2b342a; } }
   :root[data-theme="dark"]{ --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f; --accent:var(--spii-3a-ink, #59b98a); --border:#2b342a; }
   *{box-sizing:border-box;}
@@ -29,6 +31,33 @@
   li{margin:.25em 0;}
   .deliv-hex{display:block; margin:0 0 12px;}
   .src{font-size:13px; color:var(--text-muted); border-top:1px solid var(--border); margin-top:48px; padding-top:16px;}
+
+  /* The link map: a card next to the text; a bottom sheet on small screens */
+  .map-card{position:fixed; z-index:80; right:16px; top:calc(var(--topbar-h,3.25rem) + 16px); bottom:84px; width:var(--map-w);
+    display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.14); overflow:hidden;}
+  .map-card[hidden]{display:none;}
+  .map-head{display:flex; align-items:center; gap:8px; padding:8px 10px 8px 14px; border-bottom:1px solid var(--border);}
+  .map-head h2{all:unset; font-weight:700; font-size:14px;}
+  .map-head .map-where{flex:1; min-width:0; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .map-head a{font-size:12px;}
+  .map-close{border:0; background:transparent; color:var(--text); font-size:20px; line-height:1; cursor:pointer; padding:2px 6px; border-radius:6px;}
+  .map-body{flex:1; min-height:0;}
+  .map-fab{position:fixed; z-index:90; bottom:max(1rem,env(safe-area-inset-bottom)); right:10rem; display:inline-flex; align-items:center; gap:.45rem;
+    padding:.6rem 1rem; border:1px solid var(--border); border-radius:999px; cursor:pointer; font:600 .9375rem/1.2 var(--font-sans,system-ui,sans-serif);
+    background:var(--surface); color:var(--text); box-shadow:0 .25rem 1rem rgba(0,0,0,.18);}
+  .map-fab[hidden]{display:none;}
+  .map-fab[aria-pressed="true"]{background:var(--text); color:var(--bg); border-color:var(--text);}
+  .map-fab svg{width:1.1rem; height:1.1rem;}
+  .map-fab:focus-visible,.map-close:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+  @media (min-width:1320px){ body.map-open main{margin-left:max(16px, calc((100vw - 820px - var(--map-w) - 48px) / 2));} }
+  @media (max-width:1100px){ :root{--map-w:380px;} .map-card{top:auto; height:min(62vh,560px);} }
+  @media (max-width:640px){
+    .map-card{left:0; right:0; bottom:0; width:auto; height:58vh; border-radius:14px 14px 0 0;}
+    .map-fab{padding:.75rem;} .map-fab span{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
+    body.map-open .map-fab{bottom:calc(58vh + .75rem);}
+    body.map-open .lm-zoom{bottom:64px;}
+  }
+  @media print{ .map-card,.map-fab{display:none !important;} }
 </style>
 </head>
 <body>
@@ -36,16 +65,104 @@
   <img class="deliv-hex" src="https://surf-ori.github.io/spii-design-system/assets/hex/3a.svg" alt="" width="54" height="73">
   <span class="kicker">Reference model · SPII 3A · draft 0.3</span>
   <p class="src" style="margin-top:12px;border:0;padding:0">New to the guidelines? <a href="../explore/">Explore them as an interactive picture, with a guided tour</a>.</p>
+  <p class="lnk-legend"><span><a class="lnk-int" href="#" tabindex="-1" aria-hidden="true">G1.2</a> a place in these guidelines</span><span><a class="lnk-ext" href="#" tabindex="-1" aria-hidden="true">source</a> another site</span><span>The <b>Map</b> button shows how the parts refer to each other and to their sources.</span></p>
   <div id="doc"><p>Loading the draft…</p></div>
-  <p class="src">Source: <a href="draft.md">draft.md</a> in <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability">the 3A repository</a>. Propose changes through the <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability/issues">issue tracker</a>.</p>
+  <p class="src">Source: <a href="draft.md">draft.md</a> in <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability">the 3A repository</a>. Propose changes through the <a href="https://github.com/surf-ori/spii-3a-capabilities-interoperability/issues">issue tracker</a>. The map can also be <a href="map.html">opened on its own page or embedded</a>.</p>
 </main>
+<aside class="map-card" id="map-card" aria-label="Map of links" hidden>
+  <div class="map-head"><h2>Map</h2><span class="map-where" id="map-where" aria-live="polite"></span><a href="map.html" title="Open the map on its own page, or embed it">Full screen</a><button type="button" class="map-close" id="map-close" aria-label="Close the map">×</button></div>
+  <div class="map-body" id="map-body"></div>
+</aside>
+<button type="button" class="map-fab" id="map-fab" aria-controls="map-card" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="12" cy="13" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M7 7l3.4 4.4M17.2 6.4l-3.6 5M10.4 14.6l-3 3M13.8 14.3l2.6 2.4"/></svg><span>Map</span></button>
 <script>
+(function () {
+  var doc = document.getElementById("doc");
   fetch("draft.md").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (md) {
-    var html = window.marked ? marked.parse(md) : "<pre style=\"white-space:pre-wrap\">" + md.replace(/[&<]/g, function (c) { return c === "&" ? "&amp;" : "&lt;"; }) + "</pre>";
-    document.getElementById("doc").innerHTML = html;
-    document.querySelectorAll("#doc h2, #doc h3").forEach(function (h) { h.id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); });
-    if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
-  }).catch(function () { document.getElementById("doc").innerHTML = '<p>Could not load the draft. Read <a href="draft.md">draft.md</a> directly.</p>'; });
+    doc.innerHTML = window.marked ? marked.parse(md) : "<pre style=\"white-space:pre-wrap\">" + md.replace(/[&<]/g, function (c) { return c === "&" ? "&amp;" : "&lt;"; }) + "</pre>";
+    var model = window.SPIILinkMap ? SPIILinkMap.enhance(doc) : null;
+    if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView({ behavior: "instant", block: "start" }); }
+    if (model) setupMap(model);
+  }).catch(function () { doc.innerHTML = '<p>Could not load the draft. Read <a href="draft.md">draft.md</a> directly.</p>'; });
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  function setupMap(model) {
+    var card = document.getElementById("map-card"), fab = document.getElementById("map-fab"), where = document.getElementById("map-where");
+    var map = null, here = null, picked = null, pickedY = 0, units = model.units;
+
+    function open(on, save) {
+      card.hidden = !on; fab.setAttribute("aria-pressed", on); document.body.classList.toggle("map-open", on); document.body.classList.toggle("lm-on", on);
+      if (save) store("spii3a-map", on ? "on" : "off");
+      if (on && !map) map = SPIILinkMap.mount(document.getElementById("map-body"), model, { onSelect: go });
+      if (on) { here = null; track(); if (picked) map.select(picked.key); }
+    }
+    var pref = store("spii3a-map"), small = window.matchMedia("(max-width: 900px)").matches;
+    fab.hidden = false; placeFab();
+    open(pref ? pref === "on" : !small, false);
+    fab.addEventListener("click", function () { open(card.hidden, true); });
+    document.getElementById("map-close").addEventListener("click", function () { open(false, true); fab.focus(); });
+
+    // Keep the Map button just left of the Feedback button of the design system.
+    function placeFab() {
+      var h = document.getElementById("spii-feedback"), b = h && h.shadowRoot && h.shadowRoot.querySelector(".fab"), r = b && b.getBoundingClientRect();
+      if (!r || !r.width) { setTimeout(placeFab, 300); return; }
+      fab.style.right = (window.innerWidth - r.left + 10) + "px";
+    }
+    window.addEventListener("resize", placeFab);
+
+    // Where the reader is: the deepest part, section or recommendation near the top of the screen.
+    function currentUnit() {
+      var line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 3.25) * 16 + window.innerHeight * 0.22, best = null;
+      for (var i = 0; i < units.length; i++) { if (units[i].el.getBoundingClientRect().top <= line) best = units[i]; else break; }
+      while (best && best.el.tagName === "LI" && best.el.getBoundingClientRect().bottom < line) best = model.byKey[best.parent];
+      return best;
+    }
+    var ticking = false;
+    function track() {
+      ticking = false;
+      if (picked && pickedY !== null && Math.abs(window.scrollY - pickedY) > 160) { picked.el.classList.remove("lm-picked"); picked = null; if (map) map.clearSelection(); }
+      var u = currentUnit(); if (u === here) return;
+      if (here) here.el.classList.remove("lm-here");
+      here = u; if (u) u.el.classList.add("lm-here");
+      where.textContent = u ? u.label + " · " + u.title : "";
+      if (map && !card.hidden) map.setCurrent(u ? u.key : null);
+    }
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(track); } }, { passive: true });
+
+    function pick(u) { if (picked) picked.el.classList.remove("lm-picked"); picked = u; pickedY = window.scrollY; u.el.classList.add("lm-picked"); }
+    function settle() {
+      pickedY = null; var done = false, fin = function () { if (done) return; done = true; pickedY = window.scrollY; window.removeEventListener("scrollend", fin); };
+      window.addEventListener("scrollend", fin); setTimeout(fin, 1500);
+    }
+    // From the map to the text
+    function go(u) {
+      pick(u);
+      u.el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      history.replaceState(null, "", "#" + u.id); settle();
+    }
+    // From the text to the map: click a recommendation or a paragraph, or follow an internal link.
+    doc.addEventListener("click", function (ev) {
+      var a = ev.target.closest("a");
+      if (a && a.classList.contains("lnk-int")) {
+        var t = document.getElementById(a.getAttribute("href").slice(1)), k = t && t.getAttribute("data-lmunit");
+        if (k) { pick(model.byKey[k]); settle(); if (map && !card.hidden) map.select(k); }
+        return;
+      }
+      if (a || String(window.getSelection())) return;
+      var el = ev.target.closest("[data-lmunit]"), u = el ? model.byKey[el.getAttribute("data-lmunit")] : unitBefore(ev.target);
+      if (!u) return;
+      pick(u); if (map && !card.hidden) map.select(u.key);
+    });
+    function unitBefore(node) {
+      var best = null;
+      for (var i = 0; i < units.length; i++) { if (units[i].el.tagName === "LI") continue; if (units[i].el.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) best = units[i]; else break; }
+      return best;
+    }
+    if (location.hash) { var h = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (h && h.hasAttribute("data-lmunit")) { var hu = model.byKey[h.getAttribute("data-lmunit")]; pick(hu); settle(); if (map) map.select(hu.key); } }
+    track();
+  }
+})();
 </script>
 </body>
 </html>
