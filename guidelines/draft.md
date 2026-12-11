@@ -267,12 +267,17 @@ identifiers.
   only: an infrastructure need not store its metadata as linked data.
 - **Recommended schemas:** DCAT for research data; CodeMeta for software; schema.org may also apply.
   *(under discussion, changed in draft 0.3)* For publications, and for every research product that should
-  be findable in EOSC: the OpenAIRE Guidelines, as their profile for the kind of system:
-  [literature repositories](https://guidelines.openaire.eu/en/latest/literature/index.html) (version 4, an
-  application profile of DataCite with OpenAIRE elements, OAI-PMH `metadataPrefix` `oai_openaire`),
-  [data archives](https://guidelines.openaire.eu/en/latest/data/index.html) (based on DataCite, alongside
-  DCAT), and CRIS systems (OpenAIRE Guidelines for CRIS Managers, CERIF). DataCite remains the basis of these
-  profiles and of DOI registration.
+  be findable in EOSC: the [OpenAIRE Guidelines](https://guidelines.openaire.eu/en/latest/), each for its
+  kind of system:
+  - the [OpenAIRE Guidelines for Literature Repositories](https://guidelines.openaire.eu/en/latest/literature/index.html),
+    version 4, for literature, institutional and thematic repositories: an application profile of DataCite
+    with OpenAIRE elements, OAI-PMH `metadataPrefix` `oai_openaire`. This is the profile the EOSC EU Node
+    requires (see below);
+  - the OpenAIRE Guidelines for CRIS Managers, version 1.2, for CRIS systems: CERIF-XML;
+  - the [OpenAIRE Guidelines for Data Archives](https://guidelines.openaire.eu/en/latest/data/index.html), for
+    data archives: based on DataCite, alongside DCAT.
+
+  DataCite remains the basis of the literature and data profiles and of DOI registration.
 - **Important:** in addition, schema.org in JSON-LD for discovery, for example embedded in the landing
   page.
 - *Notes:* crosswalks between metadata schemas exist or are being developed (for example between
@@ -286,7 +291,9 @@ identifiers.
   Federation references publications through OpenAIRE (§5.2.1). That guideline (version 3.3, October 2026)
   requires research product catalogues to offer OAI-PMH, to expose records that follow "the OpenAIRE
   Guidelines, co-designed by the repository community as DataCite schema application profile" (version
-  4.1, `oai_openaire`), and to register as a data source in [OpenAIRE PROVIDE](https://provide.openaire.eu/).
+  4.1, `oai_openaire`; its schema is that of the Literature Repositories guidelines, version 4), and to
+  register as a data source in [OpenAIRE PROVIDE](https://provide.openaire.eu/), which accepts repositories,
+  aggregators, journals and CRIS systems (CRIS systems through the euroCRIS directory DRIS).
   Catalogues run by the OpenAIRE Graph, such as the Netherlands Research Portal, comply by default. The DURF
   project is aligning Dutch repositories and CRIS systems on these guidelines; DURF was not represented in
   the workshop of 4 November. This change is proposed to the interoperability team.
