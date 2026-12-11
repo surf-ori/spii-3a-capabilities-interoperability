@@ -464,14 +464,17 @@ the ORI data engineers at SURF.
   Notifications that carry [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/) messages,
   either one-way (*Announce*; *Create*, *Update*, *Remove*) or as request and response (*Offer*, answered
   with *Accept* or *Reject*; *Undo*). For repositories and review services, [COAR Notify](https://coar-notify.net)
-  is the community profile that implements these patterns. The contract names the pattern, the profile and
-  the inbox (G1.5); where the notification carries or points to data, ODCS describes that data.
+  is the community profile that implements these patterns. A notification links to the research object
+  and to the service result rather than carrying their metadata; the receiver fetches them by following
+  the links (G1.3). The contract names the pattern, the profile and the inbox (G1.5); where the receiver
+  then fetches data, ODCS describes that data.
   *Check:* the inbox and its profile are found, and the contract names a pattern. *Effort:* ④.
 
 *ActivityPub.* Event Notifications use the vocabulary of [ActivityPub](https://www.w3.org/TR/activitypub/)
-(Activity Streams 2.0), but not its social model of actors that follow each other. A tool may also offer an
-ActivityPub actor, for example so that people can follow new deposits from the Fediverse; the guidelines do
-not require it.
+(Activity Streams 2.0), but for a different purpose: ActivityPub notifications are about what people do,
+Event Notifications are about research objects and the services performed on them (Hochstenbach et al.,
+2023). A tool may also offer an ActivityPub actor, for example so that people can follow new deposits from
+the Fediverse; the guidelines do not require it.
 
 *Open questions.* Event Notifications has not yet written its section on describing an LDN target, the
 service that receives notifications (§10). A data contract per inbox, as in G3.6, could fill that gap: does
@@ -497,8 +500,10 @@ service. A tool can offer an MCP server as code (a package an agent runs locally
   To be found by agents that do not read API catalogues, the tool can also publish an
   [Agentic Resource Discovery](https://agenticresourcediscovery.org/spec/) document at
   `/.well-known/ard.json` (earlier `/.well-known/ai-catalog.json`), which lists MCP servers and agents by
-  media type. A tool that offers an agent of its own, rather than an MCP server, describes it with an A2A
-  agent card at `/.well-known/agent-card.json`, a registered address. ARD comes from an industry working
+  media type. A tool that offers an agent of its own, rather than an MCP server, describes it with an
+  agent card of the [Agent2Agent Protocol](https://a2a-protocol.org/latest/specification/) (A2A, version
+  1.0, Linux Foundation) at `/.well-known/agent-card.json`, a registered address. The two complement each
+  other: MCP lets an agent use a tool's functions and data, A2A lets agents hand tasks to each other. ARD comes from an industry working
   group and its address is not registered with IANA (December 2026), so the API catalogue stays the
   required route and ARD is an addition.
   *Check:* the catalogue, and `ard.json` where present, link an MCP server description that parses.
@@ -537,7 +542,8 @@ When the researcher moves from one tool to the next, access comes along. Tools t
 - **important:** say in the data contract which access applies (open, after sign-in, after approval),
   with the access status of IR2;
 - **important:** publish the sign-in configuration at the registered addresses
-  (`/.well-known/openid-configuration` from OpenID Connect Discovery 1.0, and
+  (`/.well-known/openid-configuration` from
+  [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html), and
   `/.well-known/oauth-protected-resource` for a protected API, RFC 9728), so that another tool or an agent
   finds out how to sign in without manual set-up;
 - **useful, to explore:** let researchers keep their own research objects in a personal data store. The
@@ -564,11 +570,13 @@ publication by following the Signposting links on its landing page (G1.3), reads
 DOI, licence and access status (F1, IR2), and announces the finished review to the repository's inbox with
 *Announce Review*.
 
-**Pod → services.** [Hochstenbach, Verborgh and Van de Sompel (2023)](https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/)
-show the decentralised version at work: Event Notifications implemented on a Solid server, with an
-orchestration service (Koreografeye) that processes the notifications by rules, in an experiment that
-extracts citations and relays them. The same building blocks appear in COAR Notify and in the NDE-Usable
-programme of Dutch memory institutions.
+**Citations → repositories.** [Hochstenbach, Verborgh and Van de Sompel (2023)](https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/)
+report an experiment by Ghent University Library and IMEC IDLab (summer 2023) that shows the decentralised
+version at work. Repository A tells repositories B, C and D that its publications cite their artifacts.
+Each repository has an LDN inbox, run as a Solid server on its behalf; a citation extractor is a service
+node; and an orchestrator (Koreografeye) decides with rules written in Notation3 which notification to send
+next. The same building blocks appear in COAR Notify (repositories with overlay journals and review
+services) and in the NDE-Usable programme of the Dutch Digital Heritage Network.
 
 ## 9. Checking it automatically
 
@@ -647,7 +655,8 @@ and an automatic check.
 ## References
 
 - *Agentic Resource Discovery* (ARD), specification. https://agenticresourcediscovery.org/spec/
-- A2A. *Agent2Agent Protocol*, agent card at `/.well-known/agent-card.json`.
+- A2A Protocol Working Group (Linux Foundation). *Agent2Agent (A2A) Protocol Specification*, version 1.0.0.
+  https://a2a-protocol.org/latest/specification/
 - Bey, T. (2026). *Open Science components in the Netherlands digital research ecosystem* (Version 0.1)
   [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.20509749
 - Bitol (LF AI & Data). *Open Data Contract Standard* (ODCS), v3.2.0. https://github.com/bitol-io/open-data-contract-standard
@@ -663,8 +672,8 @@ and an automatic check.
 - Baumann, K., Cecconi, B., Doerr, M., et al. (2026). *Practical Semantic Interoperability recommendations for the
   EOSC Federation* (TF-2026). Zenodo. https://doi.org/10.5281/zenodo.22831063
 - Hochstenbach, P., Verborgh, R., & Van de Sompel, H. (2023). Using Event Notifications, Solid and
-  Orchestration for Decentralizing and Decoupling Scholarly Communication. *Code4Lib Journal*, 58.
-  https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/
+  Orchestration for Decentralizing and Decoupling Scholarly Communication. *Code4Lib Journal*, 58
+  (2023-12-04). https://journal.code4lib.org/articles/17823 · https://ruben.verborgh.org/publications/hochstenbach_code4lib_2023/
 - IANA. *Well-Known URIs* register. https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml
 - GORC International Model, version 1.1 (RDA, 2024). https://doi.org/10.15497/RDA00119
 - Manghi, P., & Bloisi, G. (2026). *Registration of EOSC Service Catalogues in the EOSC EU Node* (Version 7.2).
@@ -673,7 +682,8 @@ and an automatic check.
   https://github.com/modelcontextprotocol/registry
 - NISO. *ResourceSync Framework Specification* (ANSI/NISO Z39.99-2017).
   https://www.openarchives.org/rs/1.1/resourcesync
-- OpenID Foundation. *OpenID Connect Discovery 1.0*.
+- OpenID Foundation. *OpenID Connect Discovery 1.0 incorporating errata set 2* (final, 15 December 2023).
+  https://openid.net/specs/openid-connect-discovery-1_0.html
 - PRISM, Platform for Research Infrastructure Synergy Mapping (MaLDReTH II).
   https://github.com/adammoore/maldreth-infrastructure-interactions
 - RDA DMP Common Standard for machine-actionable data management plans. https://doi.org/10.15497/rda00039
