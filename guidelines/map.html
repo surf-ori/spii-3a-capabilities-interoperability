@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="3a">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guidelines link map</title>
+<meta name="description" content="Map of how the SPII 3A Interoperability Guidelines refer to each other and to their sources: filter, search, hover for a description, click to read.">
+<link rel="icon" type="image/svg+xml" href="https://surf-ori.github.io/spii-design-system/assets/favicon.svg">
+<link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
+<link rel="stylesheet" href="linkmap.css">
+<script>if (/[?&]embed=1\b/.test(location.search)) document.documentElement.setAttribute("data-embed", "");</script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
+<script src="marked.min.js"></script><!-- marked v12.0.2, MIT licence, see its header -->
+<script src="linkmap.js"></script>
+<style>
+  :root{ --bg:#f6f4ec; --surface:#ffffff; --text:#161f18; --text-muted:#4d5850; --accent:var(--spii-3a-ink, #1f5c43); --border:#d9d4c3; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f; --accent:var(--spii-3a-ink, #59b98a); --border:#2b342a; } }
+  :root[data-theme="dark"]{ --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f; --accent:var(--spii-3a-ink, #59b98a); --border:#2b342a; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font-sans, system-ui, sans-serif); display:flex; flex-direction:column;}
+  header{padding:14px 16px 10px; max-width:1200px; width:100%; margin:0 auto;}
+  header h1{font-size:22px; margin:0 0 4px;}
+  header p{margin:0; color:var(--text-muted); font-size:14px;}
+  header details{margin-top:6px; font-size:13px; color:var(--text-muted);}
+  header textarea{width:100%; font:12px/1.4 ui-monospace,monospace; margin-top:6px; padding:6px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text);}
+  .wrap{flex:1; min-height:420px; max-width:1200px; width:100%; margin:0 auto 16px; padding:0 16px;}
+  #map{height:100%; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden;}
+  html[data-embed] header{display:none;} html[data-embed] .wrap{padding:0; margin:0; max-width:none;} html[data-embed] #map{border:0; border-radius:0;}
+  #src{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Map of the interoperability guidelines</h1>
+  <p>Each dot is a part, section or recommendation of the <a href="./">draft guidelines</a>, or a source they cite. Lines show where one refers to another. Hover for a description, click to read it in the text; filter and search above the map.</p>
+  <details><summary>Embed this map</summary><textarea id="embed" rows="2" readonly aria-label="Code to embed the map"></textarea></details>
+</header>
+<div class="wrap"><div id="map" aria-busy="true"><p style="padding:16px">Loading the map…</p></div></div>
+<div id="src" aria-hidden="true"></div>
+<script>
+(function () {
+  var embedded = document.documentElement.hasAttribute("data-embed");
+  var here = location.href.split(/[?#]/)[0], base = here.replace(/map\.html$/, "");
+  document.getElementById("embed").value = '<iframe src="' + here + '?embed=1" title="Map of the SPII interoperability guidelines" width="100%" height="560" style="border:0"></iframe>';
+  fetch("draft.md").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (md) {
+    var src = document.getElementById("src"); src.innerHTML = marked.parse(md);
+    var model = SPIILinkMap.enhance(src), el = document.getElementById("map");
+    el.innerHTML = ""; el.removeAttribute("aria-busy");
+    SPIILinkMap.mount(el, model, {
+      hint: embedded ? "Click to read it in the guidelines (new tab)" : "Click to read it in the guidelines",
+      onSelect: function (u) { window.open(base + "#" + u.id, embedded ? "_blank" : "_self", "noopener"); }
+    });
+  }).catch(function () { document.getElementById("map").innerHTML = '<p style="padding:16px">Could not load the guidelines. <a href="./">Read them here</a>.</p>'; });
+})();
+</script>
+</body>
+</html>
