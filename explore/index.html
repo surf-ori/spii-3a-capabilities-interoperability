@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interoperability guidelines explained</title>
-<meta name="description" content="An interactive explainer of the draft SPII Practical Interoperability Guidelines: example tools on the research landscape, the data contracts between them, and the three parts every tool needs: discovery, a service description and data contracts. With a guided tour.">
+<meta name="description" content="An interactive explainer of the draft SPII Practical Interoperability Guidelines: example tools on the research landscape, the data contracts between them, the FAIR metadata every infrastructure shares, and the four parts every tool needs: discovery, a service description, data contracts and agent access. With a guided tour.">
 <link rel="icon" type="image/svg+xml" href="https://surf-ori.github.io/spii-design-system/assets/favicon.svg">
 <link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
 <script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
@@ -98,7 +98,7 @@
   .w-slice { pointer-events: none; }
   /* layers of this page */
   .layer { opacity: 0; transition: opacity .6s; pointer-events: none; }
-  svg.canvas[data-reveal~="friction"] #scene-friction, svg.canvas[data-reveal~="seams"] #scene-seams,
+  svg.canvas[data-reveal~="friction"] #scene-friction, svg.canvas[data-reveal~="seams"] #scene-seams, svg.canvas[data-reveal~="layers"] #scene-layers,
   svg.canvas[data-reveal~="tools"] #tools, svg.canvas[data-reveal~="journey"] #journey, svg.canvas[data-reveal~="contracts"] #contracts,
   svg.canvas[data-reveal~="zoom"] #card, svg.canvas[data-reveal~="access"] #aai, svg.canvas[data-reveal~="coar"] #coar { opacity: 1; pointer-events: auto; }
   .tool rect { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
@@ -143,7 +143,7 @@
   .gain b { color: var(--accent); }
   .pain svg, .gain svg { flex: none; }
   .scene .title { grid-column: 1 / -1; text-align: center; font-weight: 800; color: var(--muted); font-size: .8em; letter-spacing: .08em; text-transform: uppercase; }
-  .tcard { height: 100%; background: var(--surface); border: 3px solid var(--accent); border-radius: 28px; padding: 22px 26px; display: grid; grid-template-rows: auto 1fr 1fr 1fr; gap: 14px; }
+  .tcard { height: 100%; background: var(--surface); border: 3px solid var(--accent); border-radius: 28px; padding: 22px 26px; display: grid; grid-template-rows: auto auto 1fr 1fr 1fr 1fr; gap: 14px; }
   .tcard > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .tcard > header h3 { font-size: 1.6em; margin: 0; } .tcard > header span { color: var(--muted); font-size: .8em; font-weight: 600; }
   .comp { border: 2px solid var(--border); border-radius: 18px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; cursor: pointer; transition: border-color .4s, background .4s, opacity .4s; }
@@ -154,6 +154,17 @@
   svg.canvas[data-reveal~="g1"] .comp:not([data-g="g1"]), svg.canvas[data-reveal~="g2"] .comp:not([data-g="g2"]), svg.canvas[data-reveal~="g3"] .comp:not([data-g="g3"]) { opacity: .3; }
   svg.canvas[data-reveal~="g1"] .comp[data-g="g1"], svg.canvas[data-reveal~="g2"] .comp[data-g="g2"], svg.canvas[data-reveal~="g3"] .comp[data-g="g3"] { border-color: var(--accent); background: var(--bg); }
   .comp:hover { border-color: var(--accent); }
+  svg.canvas[data-reveal~="g4"] .comp:not([data-g="g4"]), svg.canvas[data-reveal~="fair"] .comp:not([data-g="fair"]) { opacity: .3; }
+  svg.canvas[data-reveal~="g4"] .comp[data-g="g4"], svg.canvas[data-reveal~="fair"] .comp[data-g="fair"] { border-color: var(--accent); background: var(--bg); }
+  .comp.fair { grid-template-columns: 1fr; }
+  .fair-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .fair-cols div { border-radius: 12px; background: var(--bg); padding: 6px 10px; font-size: .8em; }
+  .fair-cols b { display: block; font-size: 1.6em; line-height: 1.1; color: var(--accent); }
+  .layers { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 18px 22px; height: 100%; padding: 22px 26px; background: var(--surface); border: 2px solid var(--border); border-radius: 24px; }
+  .layers .title { grid-column: 1 / -1; text-align: center; font-weight: 800; color: var(--muted); font-size: .8em; letter-spacing: .08em; text-transform: uppercase; }
+  .layers .lay { border: 3px solid var(--accent); border-radius: 18px; padding: 12px 16px; background: var(--bg); }
+  .layers .lay { align-self: stretch; } .layers .lay h3 { font-size: 1.3em; margin: 0 0 8px; } .layers .lay p { margin: 0; font-size: 1em; line-height: 1.4; color: var(--muted); }
+  .layers .lay.two { border-style: dashed; }
 </style>
 </head>
 <body>
@@ -161,8 +172,8 @@
   <header class="x-head">
     <p class="kicker">SPII 3A · Practical Interoperability Guidelines · explainer</p>
     <h1>From tool to tool, without friction</h1>
-    <p>Follow a researcher from tool to tool, and see how the draft guidelines let research tools work together: every tool can be found, describes itself, and writes down what it exchanges in an open data contract. The small honeycomb shows which essential elements of the <b>GORC</b> research commons each step is about; click it to see GORC large. Take the tour, or click any tool, contract or part.</p>
-    <p class="x-status"><b>Draft 0.1, for discussion in the SPII working group.</b> Nothing here is agreed yet. The guidelines and this page were drafted with AI assistance (Claude). The tools are examples from PRISM (MaLDReTH II); the connections between them are illustrations, not existing contracts.</p>
+    <p>Follow a researcher from tool to tool, and see how the draft guidelines let research tools work together, in two layers: the <b>FAIR metadata</b> of every research object circulates between all infrastructures, and tools hand over to each other: every tool can be found, describes itself, writes down what it exchanges in an open data contract, and offers an entrance for AI agents. The small honeycomb shows which essential elements of the <b>GORC</b> research commons each step is about; click it to see GORC large. Take the tour, or click any tool, contract or part of the tool card.</p>
+    <p class="x-status"><b>Draft 0.2, for discussion in the SPII working group.</b> Nothing here is agreed yet. The FAIR metadata recommendations follow the working document of the SPII interoperability team (22 November 2026); the guidelines and this page were drafted with AI assistance (Claude). The tools are examples from PRISM (MaLDReTH II); the connections between them are illustrations, not existing contracts.</p>
     <div class="x-actions">
       <button type="button" class="x-start" id="x-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Start the tour</button>
       <span class="x-hint">Arrow keys, space or a presenter clicker move through the steps; N shows the speaker notes; Esc ends the tour.</span>
@@ -171,10 +182,11 @@
   <div class="x-body">
     <div class="x-frame">
       <div class="x-canvas" id="x-canvas"><svg class="canvas" id="canvas" viewBox="-760 -640 2520 1575" role="img" aria-labelledby="canvas-title">
-        <title id="canvas-title">Example research tools on the SPII research landscape, the data contracts between them, and the three parts of one tool</title>
+        <title id="canvas-title">Example research tools on the SPII research landscape, the data contracts between them, and the FAIR metadata and four parts of one tool</title>
         <g id="wheel"></g>
         <g id="scene-friction" class="layer"></g>
         <g id="scene-seams" class="layer"></g>
+        <g id="scene-layers" class="layer"></g>
         <g id="journey" class="layer"></g>
         <g id="aai" class="layer"></g>
         <g id="contracts" class="layer"></g>
@@ -203,7 +215,7 @@
   var esc = SPIIWheel.esc, svg = document.getElementById("canvas");
   var detail = document.getElementById("x-detail"), panel = document.getElementById("t-panel");
   var OPTS = { cx: 0, cy: 0, r0: 150, r1: 360 };
-  var HOME = [-760, -640, 2520, 1575], WHEEL = [-1000, -590, 2144, 1340], ZOOM = [100, -600, 1840, 1150];
+  var HOME = [-760, -640, 2520, 1575], WHEEL = [-1000, -590, 2144, 1340], ZOOM = [-120, -660, 2496, 1560];
   var TX = "https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/research-landscape";
   var M, G, R, GO, state = { reveal: "", focus: null };
   // what each GORC element means in this story (shown when the minimap is opened large)
@@ -212,9 +224,9 @@
     "human-capacity": "ease of use: GORC's Human Capacity includes the ease of use of the commons, and the friction at every seam is what these guidelines remove.",
     "services-tools": "the example tools on the wheel, and G2, the description every tool gives of itself.",
     "research-objects": "what travels between the tools: data, publications, software, with their metadata, by reference.",
-    "interop-standards": "the heart of 3A: discovery (G1), service descriptions (G2) and data contracts (G3), each built on existing standards.",
+    "interop-standards": "the heart of 3A: FAIR metadata with shared standards (Part B), and discovery (G1), service descriptions (G2), data contracts (G3) and agent access (G4), each built on existing standards.",
     "rules": "access rights and licences in every data contract; and the shared principles of SPII 1A (POSI and the SPII principles) that tools align with in the 1B tool.",
-    "ict": "AAI: federated sign-in with OpenID Connect / OAuth2, in line with the EOSC AAI Architecture 2025.",
+    "ict": "AAI: federated sign-in with OpenID Connect / OAuth2, in line with the EOSC AAI Architecture 2025; and an MCP entrance for AI agents, with sign-in and limits (G4).",
     "governance": "a mesh with federated governance: each tool owns its own contracts; the SPII working group decides on this draft."
   };
   var ILL = '<span class="x-tag x-ill">illustration</span>';
@@ -255,34 +267,51 @@
   ];
   var CI = {}; C.forEach(function (c) { CI[c.id] = c; });
 
-  // ---------- the three parts of a tool (draft guidelines G1, G2, G3) ----------
+  // ---------- FAIR metadata and the four parts of a tool (draft 0.2: Part B, G1 to G4) ----------
   var SN = {
     g1: '{ "linkset": [ {\n  "anchor": "https://dataverse.example.org/api",\n  "service-desc": [ { "href": ".../openapi.json" } ],\n  "service-doc":  [ { "href": ".../api-guide" } ],\n  "service-meta": [ { "href": ".../api/info" } ]\n} ] }',
     g1b: 'Link: <https://doi.org/10.1234/example>; rel="cite-as",\n      <…/metadata.jsonld>; rel="describedby",\n      <…/data.csv>; rel="item",\n      <…/licenses/by/4.0/>; rel="license",\n      <https://schema.org/Dataset>; rel="type",\n      <…/linkset.json>; rel="linkset"',
     g2: '{ "id": "…", "service": {\n  "id": "…", "name": "Dataverse (example)",\n  "webpage": "https://dataverse.example.org",\n  "description": "…", "scientificDomains": ["…"],\n  "categories": ["…"], "targetUsers": ["…"],\n  "languageAvailabilities": ["en"],\n  "trl": "…", "orderType": "…" } }',
     g3: 'apiVersion: v3.2.0\nkind: DataContract\nid: dataverse-data-for-analysis\nname: Data for analysis\nversion: 0.1.0\nstatus: draft\nservers:\n  - server: dataverse-api\n    type: api\n    location: https://dataverse.example.org/api\nroles:\n  - role: researcher\n    access: read\nteam:\n  name: Repository data team\ncustomProperties:\n  - property: researchObjectType\n    value: …/research-object-type#data\n  - property: interactionType\n    value: Data Exchange\n  - property: fromActivity\n    value: …/research-landscape#store\n  - property: toActivity\n    value: …/research-landscape#process'
   };
+  SN.fair = '<link rel="cite-as" href="https://doi.org/10.1234/example">\n<link rel="describedby" href="…/metadata.jsonld"\n      type="application/ld+json">\n<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">\n<script type="application/ld+json">\n{ "@context": "https://schema.org", "@type": "Dataset",\n  "identifier": "https://doi.org/10.1234/example",\n  "name": "…", "creator": { "@id": "https://orcid.org/…" },\n  "dateCreated": "2026-…", "version": "1.0",\n  "license": "https://creativecommons.org/licenses/by/4.0/",\n  "conditionsOfAccess": "open" }\n<\/script>';
+  SN.g4 = '// in /.well-known/api-catalog\n{ "anchor": "https://dataverse.example.org/mcp",\n  "service-desc": [ { "href": ".../server.json",\n                     "type": "application/json" } ],\n  "service-doc":  [ { "href": ".../mcp-guide" } ] }\n\n// server.json (MCP Registry format)\n{ "name": "org.example.dataverse/mcp",\n  "description": "Deposit and fetch datasets",\n  "remotes": [ { "type": "streamable-http",\n    "url": "https://dataverse.example.org/mcp" } ] }';
   var PARTS = {
+    fair: { title: "Part B · FAIR metadata", short: "Every research object a tool holds has FAIR metadata that any infrastructure can retrieve and understand.",
+      req: ["<b>F1 Persistent identifiers (critical)</b>: DOI or Handle for publications and datasets, DOI or SWHID for software, ORCID or ISNI for people, ROR for affiliations; funding, versions and RAiD are important.",
+            "<b>F2 A minimal set (critical)</b>: resource type, title, creator, creation date, date of open availability, version.",
+            "<b>F3 Exchange format</b>: JSON-LD; DCAT for data, DataCite for publications, CodeMeta for software; schema.org embedded in the landing page (important). <i>Effort: a template.</i>",
+            "<b>A1 Standard protocols</b>: Signposting and landing pages, OAI-PMH or a sitemap, OpenAPI or SPARQL, COAR Notify, and FAIRiCat to advertise them.",
+            "<b>IR1 Shared vocabularies (important)</b>: COAR Resource Types and COAR Access Rights.",
+            "<b>IR2 Access status and licence (critical)</b> in every record, as IRIs (COAR, SPDX, Creative Commons).",
+            "<b>IR3 Conditions (useful)</b> in ODRL; <b>IR4 Provenance (important)</b>: RAiD, relations between versions and sources, CRediT."],
+      open: "From the working document of the SPII interoperability team (22 November 2026); items marked under discussion there are still open, and the final version is due at the end of December." },
+    g4: { title: "G4 · Agent access", short: "AI agents can make the hand-over for the researcher, through an entrance the tool controls.",
+      req: ["<b>G4.1 An MCP server (useful)</b> for the interfaces of the tool's data contracts: as code an agent runs, or as a running service. <i>Effort: code.</i>",
+            "<b>G4.2 Point to it (useful)</b> from the API catalogue, with its <code>server.json</code>, and from the service description; a landing page may point to it with Signposting. <i>Effort: a file.</i>",
+            "<b>G4.3 Contracts behind the tools (useful)</b>: each MCP tool refers to the data contract of the exchange it performs.",
+            "<b>G4.4 Access and limits (useful)</b>: OAuth 2.1 sign-in and limits for agents, instead of being scraped."],
+      open: "There is no settled standard yet to find an MCP server from a website. How do infrastructures stay open for people and responsible agents while managing load from AI bots?" },
     g1: { title: "G1 · Discovery", short: "Others can find the tool's interfaces and partners, from its address alone.",
-      req: ["<b>G1.1 API catalogue (MUST)</b> at <code>/.well-known/api-catalog</code>: a Link Set (RFC 9264, RFC 9727) with per interface <code>service-doc</code>, <code>service-desc</code> and <code>service-meta</code>, as FAIRiCat does for repositories.",
-            "<b>G1.2 Service description (MUST)</b> at a stable address, linked with <code>describedby</code>.",
-            "<b>G1.3 Signposting on research objects (SHOULD)</b>: <code>cite-as</code>, <code>describedby</code>, <code>item</code>, <code>license</code>, <code>type</code>, <code>author</code>, and a <code>linkset</code> at level 2. A deep link replaces download and upload.",
-            "<b>G1.4 Interoperability partners (SHOULD)</b>: the data contracts it offers and consumes, with the tools at the other end.",
-            "<b>G1.5 Routing tables (MAY)</b>: harvest partners' catalogues; links become bi-directional; announce a new relation, for example with COAR Notify's Announce Relationship."],
+      req: ["<b>G1.1 API catalogue (critical)</b> at <code>/.well-known/api-catalog</code>: a Link Set (RFC 9264, RFC 9727) with per interface <code>service-doc</code>, <code>service-desc</code> and <code>service-meta</code>, as FAIRiCat does for repositories. <i>Effort: a file.</i>",
+            "<b>G1.2 Service description (critical)</b> at a stable address, linked with <code>describedby</code>. <i>Effort: a file and a link.</i>",
+            "<b>G1.3 Signposting on landing pages (important)</b>: <code>cite-as</code>, <code>describedby</code>, <code>item</code>, <code>license</code>, <code>type</code>, <code>author</code>, and a <code>linkset</code> at level 2. <i>Effort: <code>&lt;link&gt;</code> elements in the page template; HTTP headers are optional.</i>",
+            "<b>G1.4 Interoperability partners (important)</b>: the data contracts it offers and consumes, with the tools at the other end.",
+            "<b>G1.5 Routing tables (useful)</b>: harvest partners' catalogues; links become bi-directional; announce a new relation, for example with COAR Notify's Announce Relationship."],
       open: "Which link relation points from one tool to a partner tool? Neither FAIR Signposting nor FAIRiCat has one." },
     g2: { title: "G2 · Service description", short: "The tool describes itself once, in the format EOSC already uses.",
-      req: ["<b>G2.1 EOSC service profile (MUST)</b>: an EOSC Service Bundle (eosc-service-catalogues-specs v2.0.0) with the required fields id, name, webpage, description, scientific domains, categories, target users, language availabilities, TRL and order type.",
-            "<b>G2.2 Service classification (MUST)</b> with the EOSC SERVICE_CLASSIFICATION vocabulary, for example Storage Services or Publishing &amp; Discovery.",
-            "<b>G2.3 Place on the landscape (SHOULD)</b>: the research object types it serves and the research activities it supports, as 2A taxonomy ids.",
-            "<b>G2.4 Machine interfaces (SHOULD)</b>: the EOSC profile has no fields for them yet, so link the API catalogue and the data contracts.",
-            "<b>G2.5 Registration (SHOULD)</b> in the service catalogue of an EOSC Node, from which the EOSC EU Node harvests it."],
+      req: ["<b>G2.1 EOSC service profile (critical)</b>: an EOSC Service Bundle (eosc-service-catalogues-specs v2.0.0) with the required fields id, name, webpage, description, scientific domains, categories, target users, language availabilities, TRL and order type. <i>Effort: a JSON file.</i>",
+            "<b>G2.2 Service classification (critical)</b> with the EOSC service classification, for example Storage Services or Publishing &amp; Discovery.",
+            "<b>G2.3 Place on the landscape (important)</b>: the research object types it serves and the research activities it supports, as 2A taxonomy ids.",
+            "<b>G2.4 Machine interfaces (important)</b>: link the API catalogue, the data contracts and any MCP server.",
+            "<b>G2.5 Registration (important)</b> in the service catalogue of an EOSC Node, from which the EOSC EU Node harvests it."],
       open: "Where do the SPII fields go in the EOSC profile, and which Dutch catalogue registers the services?" },
     g3: { title: "G3 · Data contracts", short: "Every exchange is a written promise: what, in which format, where, with which access and licence.",
-      req: ["<b>G3.1 A contract per exchange (MUST)</b> in the Open Data Contract Standard (ODCS v3.2.0), linked from the API catalogue.",
-            "<b>G3.2 Contents (MUST)</b>: research object type, PRISM interaction type, activities before and after, format and schema, endpoint, access and rights, licence and terms, quality and freshness, owner, version and deprecation.",
-            "<b>G3.3 Consumer first (SHOULD)</b>: designed with the tools that use it.",
-            "<b>G3.4 Testable (SHOULD)</b>, for example with the Data Contract CLI.",
-            "<b>G3.5 Existing standards inside (SHOULD)</b>: the RDA DMP Common Standard, RO-Crate, COAR Notify."],
+      req: ["<b>G3.1 A contract per exchange (critical)</b> in the Open Data Contract Standard (ODCS v3.2.0), linked from the API catalogue. <i>Effort: a YAML file.</i>",
+            "<b>G3.2 Contents (critical)</b>: research object type, PRISM interaction type, activities before and after, format and schema (F3), endpoint (A1), access, rights and licence (IR2, IR3), quality and freshness, owner, version and change policy.",
+            "<b>G3.3 Consumer first (important)</b>: designed with the tools that use it.",
+            "<b>G3.4 Testable (important)</b>, for example with the Data Contract CLI.",
+            "<b>G3.5 Community standards inside (important)</b>: the RDA DMP Common Standard, RO-Crate, COAR Notify."],
       open: "ODCS is made for tabular data: does it fit a hand-over such as 'review this publication'? Which custom properties does SPII define?" }
   };
   var PRISM_TYPES = ["API Integration", "Data Exchange", "Metadata Exchange", "File Format Conversion", "Workflow Integration", "Plugin/Extension", "Direct Database Connection", "Web Service", "Command Line Interface", "Import/Export", "Other"];
@@ -305,7 +334,7 @@
       s += '<rect x="' + (-w / 2) + '" y="-34" width="' + w + '" height="68" rx="34"/>';
       s += '<text class="t-name" text-anchor="middle" y="1">' + esc(t.name) + '</text><text class="t-stage" text-anchor="middle" y="21">' + esc(M.byId[t.slice].label) + (t.example ? " · example" : "") + "</text>";
       s += '<g class="t-num" transform="translate(' + (-w / 2 + 4) + ' -26)"><circle r="14"/><text text-anchor="middle" y="5">' + n + "</text></g>";
-      s += '<g class="t-parts" transform="translate(' + (w / 2 - 8) + ' -28)">' + [["D", "#1F86C1"], ["S", "#7B3FB0"], ["C", "#1f5c43"]].map(function (x, k) { return '<g transform="translate(' + (k * 22 - 44) + ' 0)"><circle r="11" fill="' + x[1] + '"/><text text-anchor="middle" y="3.5">' + x[0] + "</text></g>"; }).join("") + "</g>";
+      s += '<g class="t-parts" transform="translate(' + (w / 2 - 8) + ' -28)">' + [["D", "#1F86C1"], ["S", "#7B3FB0"], ["C", "#1f5c43"], ["A", "#B04A12"]].map(function (x, k) { return '<g transform="translate(' + (k * 22 - 66) + ' 0)"><circle r="11" fill="' + x[1] + '"/><text text-anchor="middle" y="3.5">' + x[0] + "</text></g>"; }).join("") + "</g>";
       s += "<title>" + esc(t.name + " · " + t.prism) + "</title></g>";
     });
     document.getElementById("tools").innerHTML = s;
@@ -356,16 +385,19 @@
     };
     var fo = function (inner) { return '<foreignObject x="-640" y="-990" width="1280" height="320"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">' + inner + "</div></foreignObject>"; };
     document.getElementById("scene-friction").innerHTML = fo('<div class="scene"><div class="title">Today: every seam between two tools costs work</div><div class="box">DMP Online<small>the plan is ready</small></div><div class="mid"><div class="pain">' + I.down + "Download the plan to a laptop</div><div class=\"pain\">" + I.up + "Upload it to the next tool</div><div class=\"pain\">" + I.key + "Sign in again</div><div class=\"pain\">" + I.form + 'Type the same metadata again</div></div><div class="box">Dataverse<small>storage for the data</small></div></div>');
+    document.getElementById("scene-layers").innerHTML = fo('<div class="layers"><div class="title">Two layers of interoperability</div><div class="lay"><h3>1 · FAIR metadata, for every infrastructure</h3><p>One size fits all. Every infrastructure that holds research objects lets their FAIR metadata circulate: persistent identifiers, a minimal set of elements, JSON-LD, standard protocols, licence and access status. After CDIF and TF-2026.</p></div><div class="lay two"><h3>2 · The hand-over between tools</h3><p>One size does not fit all. Along the researcher\'s journey, tools hand over research objects to each other: discovery, a service description, data contracts and an entrance for AI agents. These make layer 1 work between machines.</p></div></div>');
     document.getElementById("scene-seams").innerHTML = fo('<div class="scene"><div class="title">The aim: three things carry over at every seam</div><div class="box">DMP Online<small>Plan</small></div><div class="mid"><div class="gain">' + I.ok + "<span><b>The researcher</b> goes straight on to the next tool</span></div><div class=\"gain\">" + I.ok + "<span><b>Access</b>: still signed in, with the rights needed</span></div><div class=\"gain\">" + I.ok + '<span><b>The research object and its metadata</b> come along, by reference</span></div></div><div class="box">Dataverse<small>Store</small></div></div>');
   }
   function drawCard() {
-    var dv = pos(T.dataverse), x = 860, y = -560, w = 840, h = 1100;
+    var dv = pos(T.dataverse), x = 860, y = -560, w = 840, h = 1440;
     var comp = function (g, extra) { var P = PARTS[g]; return '<div class="comp" data-g="' + g + '" role="button" tabindex="0"><div><h4><i>' + P.title.split(" · ")[0] + "</i> · " + esc(P.title.split(" · ")[1]) + "</h4><p style=\"font-size:.85em;margin:0 0 6px\">" + esc(P.short) + "</p>" + extra + '</div><div><span class="ill">Illustrative</span><pre>' + esc(SN[g]) + "</pre></div></div>"; };
     var s = '<path class="leader" d="M' + (dv[0] + 70).toFixed(1) + "," + dv[1].toFixed(1) + " C" + (x - 120) + "," + dv[1].toFixed(1) + " " + (x - 140) + "," + (y + h / 2) + " " + x + "," + (y + h / 2) + '"/>';
-    s += '<foreignObject x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"><div xmlns="http://www.w3.org/1999/xhtml" class="fo"><div class="tcard"><header><h3>Inside one tool: Dataverse</h3><span>every tool in the network has these three parts</span></header>' +
+    s += '<foreignObject x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"><div xmlns="http://www.w3.org/1999/xhtml" class="fo"><div class="tcard"><header><h3>Inside one tool: Dataverse</h3><span>FAIR metadata, and four parts for the hand-over</span></header>' +
+      '<div class="comp fair" data-g="fair" role="button" tabindex="0"><div><h4><i>Part B</i> · FAIR metadata of every dataset it holds</h4><div class="fair-cols"><div><b>F</b>PIDs (DOI, ORCID, ROR), a minimal set, JSON-LD</div><div><b>A</b>Signposting, OAI-PMH or an API, advertised with FAIRiCat</div><div><b>I</b>shared vocabularies (COAR)</div><div><b>R</b>licence and access status, provenance</div></div></div></div>' +
       comp("g1", "<ul><li><code>/.well-known/api-catalog</code>: its interfaces</li><li>Signposting links on every landing page</li><li>links to partner tools and contracts</li></ul>") +
       comp("g2", "<ul><li>an EOSC Service Bundle</li><li>classified with SERVICE_CLASSIFICATION</li><li>its place on the SPII landscape: research object types and activities</li></ul>") +
       comp("g3", "<ul><li>one contract per exchange, in ODCS v3.2.0</li><li>with the SPII fields: research object type, interaction type, activities</li><li>owned by a named team</li></ul>") +
+      comp("g4", "<ul><li>an MCP server, as code or as a running service</li><li>listed in the API catalogue with its <code>server.json</code></li><li>each MCP tool works under a data contract</li></ul>") +
       "</div></div></foreignObject>";
     document.getElementById("card").innerHTML = s;
   }
@@ -390,7 +422,7 @@
     h += '<p class="x-muted">' + esc(t.prism) + "</p>";
     h += "<details open><summary>Data contracts in this illustration</summary><ul>" + out.map(function (c) { return li(c, "to"); }).join("") + inn.map(function (c) { return li(c, "from"); }).join("") + "</ul></details>";
     h += "<details><summary>Where it sits: " + esc(sl.label) + "</summary><p>" + esc(first(sl.def)) + "</p></details>";
-    h += "<details><summary>Its three parts</summary><p>Like every tool in the network: <b>discovery</b> (G1), a <b>service description</b> (G2) and <b>data contracts</b> (G3).</p>" + (id === "dataverse" ? '<p><button type="button" class="x-link" data-zoom="1">Zoom in on Dataverse</button></p>' : '<p class="x-muted">The tour zooms in on Dataverse as the example.</p>') + "</details>";
+    h += "<details><summary>Its FAIR metadata and four parts</summary><p>Like every tool in the network: <b>FAIR metadata</b> for what it holds (Part B), and <b>discovery</b> (G1), a <b>service description</b> (G2), <b>data contracts</b> (G3) and <b>agent access</b> (G4).</p>" + (id === "dataverse" ? '<p><button type="button" class="x-link" data-zoom="1">Zoom in on Dataverse</button></p>' : '<p class="x-muted">The tour zooms in on Dataverse as the example.</p>') + "</details>";
     detail.innerHTML = h;
   }
   function showContract(id) {
@@ -403,13 +435,13 @@
   }
   function showPart(g) {
     var P = PARTS[g];
-    var h = "<h2>" + esc(P.title) + "</h2><p>" + esc(P.short) + "</p><details open><summary>Requirements in the draft</summary><ul>" + P.req.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></details>";
+    var h = "<h2>" + esc(P.title) + "</h2><p>" + esc(P.short) + "</p><details open><summary>Recommendations in draft 0.2</summary><ul>" + P.req.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></details>";
     h += "<details><summary>Example " + ILL + "</summary><pre>" + esc(SN[g]) + "</pre>" + (g === "g1" ? "<p class=\"x-muted\">And on a dataset's landing page (HTTP Link header):</p><pre>" + esc(SN.g1b) + "</pre>" : "") + "</details>";
     h += '<details><summary>Open question</summary><p class="x-muted">' + esc(P.open) + "</p></details>";
     detail.innerHTML = h;
   }
   function intro() {
-    detail.innerHTML = '<h2>Explore</h2><p>Click a tool for its contracts, a contract line for what it states, or a part of the Dataverse card for the requirements behind it.</p><p class="x-muted">' + TOOLS.length + " example tools, " + C.length + ' data contracts (illustrations). <a href="../guidelines/">Read the draft guidelines</a>.</p>';
+    detail.innerHTML = '<h2>Explore</h2><p>Click a tool for its contracts, a contract line for what it states, or a part of the Dataverse card (FAIR metadata, discovery, description, contracts, agent access) for the recommendations behind it.</p><p class="x-muted">' + TOOLS.length + " example tools, " + C.length + ' data contracts (illustrations). <a href="../guidelines/">Read the draft guidelines</a>.</p>';
   }
 
   // ---------- the tour ----------
@@ -426,14 +458,18 @@
     return [
       { go: function () { R.show(); R.goTo(-470, -600, "Download, upload, sign in, type it all again…"); }, gorc: ["engagement", "human-capacity"], why: "The friction falls on the researcher; GORC's Human Capacity includes ease of use." },
       { go: function () { R.goTo(470, -600, "Straight on, still signed in, my plan comes along."); }, gorc: ["engagement", "rules", "research-objects"], why: "The researcher, access (rules of participation and access) and the research object." },
+      { go: function () { R.goTo(0, -600, "My metadata flows everywhere; my tools hand over."); }, gorc: ["research-objects", "interop-standards"], why: "Two layers: FAIR metadata for every infrastructure, and the hand-over between tools." },
       { go: function () { var p = G.point("conceptualise", 255); R.goTo(p[0], p[1], "Where do my tools sit?"); }, gorc: ["services-tools"], why: "The research activities are where services and tools are placed." },
       { go: function () { go("dmp", "I start with DMP Online."); }, gorc: ["services-tools"], why: "Example tools from PRISM." },
       { go: function () { R.route(JOURNEY.map(function (id) { return near(id); }), "Seven tools, six seams."); }, gorc: ["engagement", "services-tools"], why: "The researcher's journey across the tools." },
       { go: function () { go("dataverse", "My plan arrived here by itself!"); }, gorc: ["interop-standards"], why: "Data contracts are interoperability, written down." },
       { go: function () { go("dataverse", "How does Dataverse know all this?"); }, gorc: ["services-tools", "interop-standards"], why: "" },
+      { go: function () { R.hide(); }, gorc: ["research-objects", "interop-standards"], why: "FAIR metadata: research objects described with shared standards." },
       { go: function () { R.hide(); }, gorc: ["interop-standards"], why: "Discovery with standards: well-known URIs, Link Sets, Signposting." },
       { go: function () { R.hide(); }, gorc: ["services-tools", "interop-standards"], why: "A service described in the EOSC format: a shared convention." },
       { go: function () { R.hide(); }, gorc: ["interop-standards", "rules"], why: "A contract is a standard (ODCS) that also states access and licence." },
+      { go: function () { R.hide(); }, gorc: ["ict", "services-tools", "interop-standards"], why: "An entrance for AI agents (MCP), under the infrastructure's control." },
+      { go: function () { R.hide(); }, gorc: ["interop-standards", "human-capacity"], why: "Checked from an address, and easy to implement: less work for the people who run the tools." },
       { go: function () { go("jupyter", "I follow the links to my data."); }, gorc: ["interop-standards", "governance"], why: "A mesh: federated governance, every tool owns its contracts." },
       { go: function () { go("datacite", "I signed in only once."); }, gorc: ["ict", "rules"], why: "AAI is part of GORC's Compute, Storage, Network, AAI." },
       { go: function () { go("review", "Reviewed, without any upload."); }, gorc: ["research-objects", "interop-standards"], why: "The research object travels by reference, with COAR Notify." },
@@ -447,6 +483,9 @@
     { title: "Three things should carry over", reveal: "seams", cam: SCENE,
       text: "<p>The guidelines aim for a journey <b>without friction</b>. At every seam three things carry over: <b>the researcher</b>, <b>access</b>, and <b>the research object with its metadata</b>, by reference instead of download and upload.</p>",
       say: "Our aim is a journey without friction. At every seam, three things should carry over. The researcher goes straight on. Access comes along: still signed in. And the research object with its metadata comes along, by reference, not by download and upload." },
+    { title: "Two layers", reveal: "layers", cam: SCENE,
+      text: "<p>Interoperability comes in two layers.</p><p><b>1 · FAIR metadata, for every infrastructure.</b> One size fits all: the metadata of every research object circulate between infrastructures, after CDIF and TF-2026, the EOSC reference points.</p><p><b>2 · The hand-over between tools.</b> One size does not fit all: along the researcher's journey, tools need more, and the four guidelines G1 to G4 make layer 1 work between machines.</p>",
+      say: "Interoperability comes in two layers. The first is for every infrastructure: the FAIR metadata of research objects must circulate. That is one size fits all. The second is the hand-over between tools along the researcher's journey, and there one size does not fit all. The guidelines for the hand-over make the FAIR metadata work between machines." },
     { title: "The research landscape", reveal: "wheel", cam: WHEEL,
       text: "<p>Where do these tools sit? On the <b>SPII research landscape</b> of deliverable 2A: the twelve MaLDReTH stages, read for all research objects, plus Assessment; grouped into before, during and after research.</p>",
       say: "Where do all these tools sit? On the research landscape we made in 2A: the twelve MaLDReTH stages, read for all research objects, plus assessment. Before, during and after research." },
@@ -460,28 +499,37 @@
       text: "<p>Between two tools, the delivering tool publishes an open <b>data contract</b>: what it hands over, in which format, where, with which access and licence. The receiving tool builds against the contract.</p><p class=\"x-muted\">Click a contract line for what it states (illustrations).</p>",
       say: "Now the seams get closed. Between two tools, the delivering tool writes down a data contract. What it hands over, in which format, at which address, with which access and licence. The receiving tool builds against that promise." },
     { title: "Zoom in on one tool", reveal: "wheel quiet tools contracts zoom", focus: ["dataverse"], cam: ZOOM,
-      text: "<p>What does a tool need to join this network? Let us zoom in on <b>Dataverse</b>. Every tool has the same <b>three parts</b>: discovery, a service description and data contracts.</p>",
-      say: "What does a tool need to join? Let us zoom in on one: Dataverse. Every tool in the network has the same three parts." },
-    { title: "G1 · Discovery", reveal: "zoom g1", cam: [840, -580, 880, 550], part: "g1",
+      text: "<p>What does a tool need to join this network? Let us zoom in on <b>Dataverse</b>. On top, the <b>FAIR metadata</b> of every dataset it holds (layer 1). Below, <b>four parts</b> for the hand-over (layer 2): discovery, a service description, data contracts and agent access.</p>",
+      say: "What does a tool need to join? Let us zoom in on one: Dataverse. On top, the FAIR metadata of everything it holds. Below, four parts for the hand-over." },
+    { title: "Part B · FAIR metadata", reveal: "zoom fair", cam: [840, -660, 880, 550], part: "fair",
+      text: "<p>Every dataset has a <b>DOI</b>, its creators an <b>ORCID</b>, a minimal set of elements, and metadata in <b>JSON-LD</b>, retrievable through standard routes. Licence and access status are in every record, as IRIs.</p><p class=\"x-muted\">From the working document of the SPII interoperability team, after CDIF and TF-2026: critical, important or useful.</p>",
+      say: "First the FAIR metadata. Every dataset has a DOI, its creators an ORCID, a minimal set of elements, and metadata in JSON-LD that machines can retrieve. Licence and access status are in every record. This comes from the working document of the SPII interoperability team, based on the two EOSC reference points." },
+    { title: "G1 · Discovery", reveal: "zoom g1", cam: [840, -440, 880, 550], part: "g1",
       text: "<p>A tool says what it offers at a known place on its own domain: <code>/.well-known/api-catalog</code>, a Link Set with its interfaces, as FAIRiCat does for repositories.</p><p>Landing pages carry <b>Signposting</b>, so the next tool follows links instead of the researcher downloading files.</p>",
       say: "Part one: discovery. At a known place on its own domain, the tool lists its interfaces. The same pattern FAIRiCat uses for repositories. And every landing page carries Signposting links, so the next tool can follow links instead of the researcher downloading files." },
-    { title: "G2 · Service description", reveal: "zoom g2", cam: [840, -230, 880, 550], part: "g2",
+    { title: "G2 · Service description", reveal: "zoom g2", cam: [840, -160, 880, 550], part: "g2",
       text: "<p>The tool describes itself once, as an <b>EOSC Service Bundle</b>, classified with the EOSC service classification, and placed on the SPII landscape: which research object types, which activities.</p>",
       say: "Part two: the service description. The tool describes itself once, in the format EOSC already uses. Plus its place on our landscape: which research objects, which activities." },
     { title: "G3 · Data contracts", reveal: "zoom g3", cam: [840, 120, 880, 550], part: "g3",
       text: "<p>Every exchange it offers is written down in the <b>Open Data Contract Standard</b> (ODCS v3.2.0), owned by a named team, with the SPII fields: research object type, PRISM interaction type, the activities before and after.</p>",
       say: "Part three: the data contracts. Every exchange is written down in the Open Data Contract Standard, owned by a named team, with three SPII fields: the research object, the interaction type and the activities before and after." },
+    { title: "G4 · Agent access", reveal: "zoom g4", cam: [840, 450, 880, 550], part: "g4",
+      text: "<p>AI readiness: a tool offers an <b>MCP server</b> (Model Context Protocol), as code or as a running service, and points to it from its API catalogue. An AI agent can then make the hand-over for the researcher, without anyone programming the connection.</p><p>Each MCP tool works under a <b>data contract</b>, and agents sign in with OAuth 2.1: a controlled entrance instead of scraping.</p>",
+      say: "Part four is new: agent access. The tool offers an MCP server and points to it from its API catalogue. An AI agent can then make the hand-over for the researcher, without anyone programming the connection. And because agents sign in and work under the data contracts, the infrastructure stays in control, instead of being scraped." },
+    { title: "Checked automatically, with little effort", reveal: "zoom", cam: ZOOM,
+      text: "<p>Every recommendation says how it can be <b>checked from an address</b>: the assessment tool (3B) is given a URL and reports what it finds, instead of someone filling in a form.</p><p>And every recommendation names its <b>easiest route</b>: ① put a file on the web server, ② change the page template, ③ change the server configuration, ④ write code. An HTTP header is never the only way.</p>",
+      say: "Two promises run through all of this. Everything can be checked automatically from an address, so nobody has to fill in a form. And everything names its easiest route: often a file on a web server or a line in a page template is enough." },
     { title: "A mesh, not a hub", reveal: "wheel quiet tools contracts mesh", cam: WHEEL,
-      text: "<p>Each tool now has its three parts (<b>D</b>, <b>S</b>, <b>C</b>). Because each tool lists its partners, links become <b>bi-directional</b>: you can follow them both ways. A tool can tell a partner about a new relation, for example with COAR Notify's <i>Announce Relationship</i>.</p><p>No central registry needed; catalogues harvest what the tools say.</p>",
-      say: "Put together, this is a mesh, not a hub. Every tool has its three parts. Every tool lists its partners, so the links work both ways. There is no central registry: catalogues harvest what the tools say about themselves." },
+      text: "<p>Each tool now has its four parts (<b>D</b>, <b>S</b>, <b>C</b>, <b>A</b>). Because each tool lists its partners, links become <b>bi-directional</b>: you can follow them both ways. A tool can tell a partner about a new relation, for example with COAR Notify's <i>Announce Relationship</i>.</p><p>No central registry needed; catalogues harvest what the tools say.</p>",
+      say: "Put together, this is a mesh, not a hub. Every tool has its four parts. Every tool lists its partners, so the links work both ways. There is no central registry: catalogues harvest what the tools say about themselves." },
     { title: "Access across the seam", reveal: "wheel quiet tools contracts access", cam: WHEEL,
       text: "<p>Tools support <b>federated sign-in</b> with OpenID Connect / OAuth2, in line with the EOSC AAI Architecture 2025, so the researcher signs in once.</p><p>One tool can act on the researcher's behalf at the next, with a scoped token for the rights the contract names.</p>",
       say: "And access. All tools support federated sign-in, in line with the EOSC AAI architecture, so the researcher signs in once. And one tool can act on the researcher's behalf at the next, only for the rights the contract names." },
     { title: "Example: from publication to review", reveal: "wheel quiet tools contracts coar", focus: ["dataverse", "review", "c:review"], cam: box(["dataverse", "review"], 300),
-      text: "<p>The repository's contract <i>request review</i> points to <b>COAR Notify</b>: it sends a <b>Request Review</b> to the review service's inbox. The review service fetches the dataset by its Signposting links, and sends an <b>Announce Review</b> back.</p><p>No one downloads or uploads anything.</p>",
+      text: "<p>The repository's contract <i>request review</i> points to <b>COAR Notify</b>: it sends a <b>Request Review</b> to the review service's inbox. The review service fetches the dataset by its Signposting links, reads its FAIR metadata (DOI, licence, access status), and sends an <b>Announce Review</b> back.</p><p>No one downloads or uploads anything.</p>",
       say: "One example from start to end. The repository asks for a review with a COAR Notify Request Review. The review service fetches the object through its Signposting links, and answers with an Announce Review. Nobody downloads or uploads anything." },
     { title: "Open questions", reveal: ALL, cam: HOME,
-      text: "<ul><li>Which link relation points from a tool to its partners?</li><li>Do we need a well-known place for the service description?</li><li>Where do the SPII fields go in the EOSC profile?</li><li>Which vocabulary for research object types?</li><li>Does ODCS fit non-tabular hand-overs?</li></ul><p><a href=\"../guidelines/\">Read the draft guidelines</a> · <a href=\"https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/\">The research landscape (2A)</a></p>",
+      text: "<ul><li>Do the levels critical, important and useful work for the hand-over too?</li><li>Which link relation points from a tool to its partners, and to its MCP server?</li><li>Where do the SPII fields go in the EOSC profile?</li><li>Does ODCS fit non-tabular hand-overs?</li><li>Is agent access part of version 0.5, and how do infrastructures balance openness and control over AI bots?</li><li>Which checks can 3B run automatically?</li></ul><p><a href=\"../guidelines/\">Read the draft guidelines</a> · <a href=\"https://surf-ori.github.io/spii-2a-landscape-researcher-journey/explore/\">The research landscape (2A)</a></p>",
       say: "This is a first draft, and these are the open questions. Please read the draft and tell us what you think, with the feedback button." }
   ]; }
 
@@ -500,7 +548,7 @@
       var t = e.target.closest(".tool"), c = e.target.closest(".contract"), p = e.target.closest(".comp");
       if (t) { showTool(t.dataset.id); GO.light(["services-tools"], "A tool: GORC's Services & Tools."); }
       else if (c) { showContract(c.dataset.id); GO.light(["interop-standards", "rules"], "A data contract: interoperability, with access and licence."); }
-      else if (p) { showPart(p.dataset.g); GO.light(p.dataset.g === "g2" ? ["services-tools", "interop-standards"] : ["interop-standards"], ""); }
+      else if (p) { showPart(p.dataset.g); GO.light(p.dataset.g === "g2" ? ["services-tools", "interop-standards"] : p.dataset.g === "g4" ? ["ict", "services-tools", "interop-standards"] : p.dataset.g === "fair" ? ["research-objects", "interop-standards"] : ["interop-standards"], ""); }
     };
     svg.addEventListener("click", pick);
     svg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { if (tour.running()) return; e.preventDefault(); pick(e); } });
