@@ -486,6 +486,15 @@ in the API catalogue (G1.2, G1.4).
   The [EOSC Node Discovery](https://gitlab.com/aria-php/eosc-node-discovery) library also accepts a
   link with relation `https://w3id.org/eosc/federation/node`, but that identifier does not resolve yet
   (December 2026), and the address is not registered with IANA.
+- **G1.8 Readable from the browser (useful).** The public files of G1 to G4 (the API catalogue, the service
+  description, data contracts, the MCP Server Card, `ard.json`, the RSL file and the registered well-known
+  files of G1.7) are served with the header `Access-Control-Allow-Origin: *`. This is the CORS protocol of the
+  Fetch Standard (WHATWG). Without that header a browser does not let a web page on another site read them,
+  so browser-based tools (such as the assessment tool, 3B), catalogues and agents that run in a browser
+  cannot use them. The header suits public, read-only files without sign-in; do not combine it with
+  credentials. GitHub Pages sends it already.
+  *Check:* fetch the files with an `Origin` header and read `Access-Control-Allow-Origin` in the answer.
+  *Effort:* ③ (one line in the server configuration), or none on hosts that send it already.
 
 *Open questions.* No FAIR Signposting or FAIRiCat link relation points from one service to a service it
 exchanges data with: an `item` with a `profile` for data contracts, or a new relation proposed to the
@@ -697,7 +706,7 @@ landing pages, the Interoperability Assessment Tool (3B) is meant to run these s
 
 | Step | What 3B fetches | For | What it reports |
 |---|---|---|---|
-| 1 | `/.well-known/api-catalog` | G1.1 | Link Set found and parsed; documentation and description per interface |
+| 1 | `/.well-known/api-catalog` | G1.1, G1.8 | Link Set found and parsed; documentation and description per interface; readable from another site (CORS) |
 | 2 | The service description it links | G1.2, G2 | Valid against the EOSC profile; 2A ids present |
 | 3 | The data contracts it links | G1.4, G3 | ODCS parses and validates; the fields of G3.2 present |
 | 4 | A landing page | G1.3, F1–F3, IR2 | Signposting links; metadata in a recommended schema; licence |
@@ -777,6 +786,8 @@ and an automatic check.
   workshop of 4 November. Draft 0.3 brings in its alignment on the OpenAIRE Guidelines for publications,
   data archives and CRIS systems (F3), backed by the EOSC Federation Handbook and the EOSC EU Node's
   registration guideline.
+- **G1.8** (14 December 2026) came from building the proof of concept of the assessment tool (3B): a check that
+  runs in the browser can only read files that are served with CORS.
 - **Draft 0.3** (11 December 2026) added the registered well-known addresses, Event Notifications in
   Value-Adding Networks and Linked Data Notifications, the Solid Protocol, RSL and ARD, and the automatic
   checks of section 9, so that adopting these open standards becomes a checkable step; and the comparison
