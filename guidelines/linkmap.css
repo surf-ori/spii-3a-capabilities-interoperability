@@ -60,10 +60,12 @@ li[data-lmunit], h3[data-lmunit], h2[data-lmunit]{border-radius:6px;}
 .lm-tint .lm-lv-important circle{fill-opacity:.7;} .lm-tint .lm-lv-useful circle{fill-opacity:.42;}
 .lm-tintkey{display:none;} .lm-tint .lm-tintkey{display:inline;}
 .lm-tint .lm-dot.lm-lv-important{opacity:.7;} .lm-tint .lm-dot.lm-lv-useful{opacity:.42;}
-.lm-n text{font-size:9px; text-anchor:middle; fill:var(--lm-text); paint-order:stroke; stroke:var(--lm-card); stroke-width:3px; stroke-linejoin:round; pointer-events:none;}
-.lm-k-rec text{display:none;}
-.lm-zoomed .lm-k-rec text,.lm-alllabels .lm-k-rec text,.lm-n.is-near text,.lm-n.is-cur text,.lm-n.is-pin text,.lm-n.is-match text{display:block;}
-.lm-k-part text{font-size:11px; font-weight:700;}
+.lm-n text.lm-lb{font-size:9px; text-anchor:middle; fill:var(--lm-text); paint-order:stroke; stroke:var(--lm-card); stroke-width:3px; stroke-linejoin:round; pointer-events:none;}
+.lm-k-rec text.lm-lb{display:none;}
+.lm-zoomed .lm-k-rec text.lm-lb,.lm-alllabels .lm-k-rec text.lm-lb,.lm-n.is-near text.lm-lb,.lm-n.is-cur text.lm-lb,.lm-n.is-pin text.lm-lb,.lm-n.is-match text.lm-lb{display:block;}
+.lm-k-part text.lm-lb{font-size:11px; font-weight:700;}
+.lm-n text.lm-in{display:none; text-anchor:middle; font-weight:700; fill:#fff; stroke:rgba(0,0,0,.6); stroke-width:1.4px; paint-order:stroke; stroke-linejoin:round; pointer-events:none;}
+.lm-dotef .lm-n text.lm-in{display:block;}
 .lm-n.is-dim{opacity:.18;}
 .lm-n.is-cur circle{stroke:var(--lm-cur); stroke-width:3.5;}
 .lm-n.is-pin circle{stroke:var(--lm-text); stroke-width:3;}
@@ -93,3 +95,14 @@ li[data-lmunit], h3[data-lmunit], h2[data-lmunit]{border-radius:6px;}
 .lm-ln{display:inline-block; width:18px; height:0; margin-right:4px; vertical-align:3px; border-top:2px solid; border-image:linear-gradient(90deg,var(--lm-pB),var(--lm-pC)) 1;}
 .lm-ln.lm-lext{border-top:2px dashed var(--lm-pX); border-image:none;}
 @media (prefers-reduced-motion: reduce){ .lm-view{transition:none !important;} [data-lmunit]{transition:none;} }
+
+/* Filters by level and effort, and a legend that highlights */
+.lm-row2{display:flex; flex-wrap:wrap; gap:4px; flex-basis:100%;}
+.lm-row2 .lm-chip{font-size:11.5px; padding:1px 8px;}
+.lm-sep{width:1px; background:var(--lm-border); margin:2px 2px;}
+.lm-lgbreak{flex-basis:100%; height:0;}
+.lm-lg{all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:0; padding:1px 6px; margin:0 -2px; border-radius:999px; border:1px solid transparent; color:var(--lm-muted); font-size:11.5px;}
+.lm-lg:hover{color:var(--lm-text); border-color:var(--lm-border);}
+.lm-lg[aria-pressed="true"]{color:var(--lm-text); border-color:var(--lm-text); background:var(--lm-mark);}
+.lm-lg:focus-visible{outline:2px solid var(--lm-int); outline-offset:1px;}
+.lm-ef{font-weight:700; margin-right:3px; color:var(--lm-text);}
