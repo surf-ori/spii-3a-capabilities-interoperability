@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var REF = /\b(G[1-4]\.[1-7]|G[1-4]|F[1-3]|A1|IR[1-4])\b|\b(Part\s+[ABC])\b|\b([Ss]ections?\s+)(\d{1,2}(?:\.\d)?)\b/g;
+  var REF = /\b(G[1-4]\.[1-9]|G[1-4]|F[1-3]|A1|IR[1-4])\b|\b(Part\s+[ABC])\b|\b([Ss]ections?\s+)(\d{1,2}(?:\.\d)?)\b/g;
   var PART_NAME = { A: "Part A · Context", B: "Part B · FAIR metadata", C: "Part C · Between tools", R: "References" };
 
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
@@ -39,7 +39,7 @@
       } else if (el.tagName === "LI") {
         var s = el.firstElementChild;
         if (s && s.tagName === "P") s = s.firstElementChild;
-        if (s && s.tagName === "STRONG" && !txt(el).indexOf(txt(s)) && (m = txt(s).match(/^(G[1-4]\.[1-7])\s+(.*?)\s*\((critical|important|useful)\)\.?$/))) {
+        if (s && s.tagName === "STRONG" && !txt(el).indexOf(txt(s)) && (m = txt(s).match(/^(G[1-4]\.[1-9])\s+(.*?)\s*\((critical|important|useful)\)\.?$/))) {
           el.id = m[1].toLowerCase().replace(".", "-");
           s.setAttribute("data-lmlabel", "");
           add({ key: m[1], label: m[1], title: m[2], level: m[3], kind: "rec", part: "C", parent: cur.group && cur.group.key, el: el, id: el.id });
