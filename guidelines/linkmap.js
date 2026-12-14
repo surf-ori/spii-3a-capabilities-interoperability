@@ -46,7 +46,7 @@
         }
       }
     });
-    units.forEach(function (u) { u.desc = cut(describe(u), 230); });
+    units.forEach(function (u) { u.desc = cut(describe(u), 230); effortAndLevels(u); });
 
     // references in the text become internal links
     var walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT, {
@@ -110,6 +110,29 @@
       var li = el.closest && el.closest("li[data-lmunit]"); if (li) return byKey[li.getAttribute("data-lmunit")];
       return null;
     }
+    // Effort (① file, ② template, ③ server, ④ code) and levels (critical, important, useful) of a
+    // recommendation, read from its own text: the "(critical)" in its label, or the "Critical:" and
+    // "Effort:" items below a Part B heading.
+    function effortAndLevels(u) {
+      u.effort = []; u.levels = u.level ? [u.level] : [];
+      if (u.kind !== "rec") return;
+      var texts = [];
+      if (u.el.tagName === "LI") texts.push(txt(u.el));
+      else for (var n = u.el.nextElementSibling; n && !/^H[123]$/.test(n.tagName); n = n.nextElementSibling) {
+        n.querySelectorAll ? n.querySelectorAll("li").forEach(function (li) { texts.push(txt(li)); }) : 0;
+        if (n.tagName === "P") texts.push(txt(n));
+      }
+      texts.forEach(function (s) {
+        var lv = s.match(/^(Critical|Important|Useful)\b/); if (lv && u.levels.indexOf(lv[1].toLowerCase()) < 0) u.levels.push(lv[1].toLowerCase());
+        var i = s.search(/Effort:/); if (i < 0) return;
+        var e = s.slice(i + 7).split(/(?:Check:|Sources:|Notes:)/)[0], d = [];
+        e.replace(/[①②③④]/g, function (c) { d.push("①②③④".indexOf(c) + 1); return c; });
+        if (/[①②③④](?:\s*\([^)]*\))?\s*(?:–|-|to)\s*[①②③④]/.test(e) && d.length >= 2) for (var k = Math.min.apply(null, d); k <= Math.max.apply(null, d); k++) d.push(k);
+        d.forEach(function (k) { if (u.effort.indexOf(k) < 0) u.effort.push(k); });
+      });
+      u.effort.sort();
+      if (!u.level) ["critical", "important", "useful"].some(function (l) { if (u.levels.indexOf(l) >= 0) { u.level = l; return true; } });
+    }
     function describe(u) {
       if (u.el.tagName === "LI") { var c = u.el.cloneNode(true), l = c.querySelector("[data-lmlabel]"); if (l) l.remove(); return txt(c); }
       var out = "", n = u.el.nextElementSibling;
@@ -129,7 +152,8 @@
   var PART_POS = { A: [-260, -170], B: [250, -170], C: [0, 190], R: [0, -10] };
   function mount(host, model, opts) {
     opts = opts || {};
-    var show = { A: true, B: true, C: true, X: true, refs: false, tree: true };
+    var show = { A: true, B: true, C: true, X: true, refs: false, tree: true, critical: true, important: true, useful: true, e1: true, e2: true, e3: true, e4: true };
+    var CIRC = ["", "①", "②", "③", "④"], EFFORT = ["", "a file", "the page template", "the server configuration", "code"];
     var nodes = [], idx = {};
     model.units.forEach(function (u) { var n = { key: u.key, u: u, kind: u.kind, part: u.part, label: u.label }; idx[u.key] = n; nodes.push(n); });
     model.ext.forEach(function (e) { var n = { key: e.key, e: e, kind: "ext", part: "X", label: e.label }; idx[e.key] = n; nodes.push(n); });
@@ -137,7 +161,7 @@
     nodes.forEach(function (n) { n.adj = []; n.deg = 0; });
     links.forEach(function (l) { l.s.adj.push(l); l.t.adj.push(l); if (l.type !== "tree") { l.s.deg++; l.t.deg++; } });
     // Settings: kept per viewer in this browser
-    var DEF = { spacing: 1, size: 1.35, bylinks: true, palette: "okabe", tint: true, labId: true, labName: false, labLevel: false, labAll: false };
+    var DEF = { spacing: 1, size: 1.35, bylinks: true, palette: "okabe", tint: true, labId: true, labName: false, labLevel: false, labEffort: false, dotEffort: false, labAll: false };
     var cfg = {}, saved = {}; try { saved = JSON.parse(localStorage.getItem("spii3a-mapcfg") || "{}") || {}; } catch (e) {}
     Object.keys(DEF).forEach(function (k) { cfg[k] = saved[k] !== undefined && typeof saved[k] === typeof DEF[k] ? saved[k] : DEF[k]; });
     function saveCfg() { try { localStorage.setItem("spii3a-mapcfg", JSON.stringify(cfg)); } catch (e) {} }
@@ -156,11 +180,20 @@
         chip("A", "Part A") + chip("B", "Part B") + chip("C", "Part C") + chip("X", "Sources ↗") + chip("tree", "Structure") + chip("refs", "Reference list") +
         '<input class="lm-search" type="search" placeholder="Search, e.g. G3 or DCAT" aria-label="Search the map">' +
         (opts.gear ? '' : '<button type="button" class="lm-gear" aria-label="Map settings" aria-expanded="false">' + GEAR + '</button>') +
+        '<span class="lm-row2" role="group" aria-label="Filter recommendations by level and effort">' +
+          chip("critical", "critical") + chip("important", "important") + chip("useful", "useful") + '<span class="lm-sep" aria-hidden="true"></span>' +
+          chip("e1", "① file") + chip("e2", "② template") + chip("e3", "③ server") + chip("e4", "④ code") + '</span>' +
       '</div>' +
       '<div class="lm-stage"><svg class="lm-svg" role="img" aria-label="Map of the links in the guidelines"><defs class="lm-defs"></defs><g class="lm-view"><g class="lm-edges"></g><g class="lm-nodes"></g></g></svg>' +
         '<div class="lm-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit the map">⤢</button></div>' +
         '<div class="lm-tip" role="status" hidden></div>' + settingsHTML() + '</div>' +
-      '<div class="lm-legend"><span><i class="lm-dot lm-pA"></i>Part A</span><span><i class="lm-dot lm-pB"></i>Part B</span><span><i class="lm-dot lm-pC"></i>Part C</span><span><i class="lm-dot lm-pX"></i>Source ↗</span><span><i class="lm-ln lm-lref"></i>refers to</span><span><i class="lm-ln lm-lext"></i>cites</span><span class="lm-tintkey"><i class="lm-dot lm-pC"></i>critical <i class="lm-dot lm-pC lm-lv-important"></i>important <i class="lm-dot lm-pC lm-lv-useful"></i>useful</span></div>';
+      '<div class="lm-legend" role="group" aria-label="Legend: click an item to highlight it on the map">' +
+        lg("pA", '<i class="lm-dot lm-pA"></i>Part A') + lg("pB", '<i class="lm-dot lm-pB"></i>Part B') + lg("pC", '<i class="lm-dot lm-pC"></i>Part C') + lg("pX", '<i class="lm-dot lm-pX"></i>Source ↗') +
+        lg("eref", '<i class="lm-ln lm-lref"></i>refers to') + lg("eext", '<i class="lm-ln lm-lext"></i>cites') +
+        '<span class="lm-lgbreak"></span>' +
+        lg("lv-critical", '<i class="lm-dot lm-pC"></i>critical') + lg("lv-important", '<i class="lm-dot lm-pC lm-lv-important"></i>important') + lg("lv-useful", '<i class="lm-dot lm-pC lm-lv-useful"></i>useful') +
+        lg("ef-1", '<b class="lm-ef">①</b>file') + lg("ef-2", '<b class="lm-ef">②</b>template') + lg("ef-3", '<b class="lm-ef">③</b>server') + lg("ef-4", '<b class="lm-ef">④</b>code') + '</div>';
+    function lg(k, html) { return '<button type="button" class="lm-lg" data-hl="' + k + '" aria-pressed="false">' + html + '</button>'; }
     function settingsHTML() {
       function rng(k, label, min, max, step) { return '<label class="lm-row"><span>' + label + '</span><input type="range" data-c="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + cfg[k] + '"></label>'; }
       function chk(k, label) { return '<label class="lm-row lm-chk"><input type="checkbox" data-c="' + k + '"' + (cfg[k] ? " checked" : "") + '><span>' + label + '</span></label>'; }
@@ -169,7 +202,7 @@
         '<fieldset><legend>Layout</legend>' + rng("spacing", "Spacing", 0.6, 1.8, 0.1) + rng("size", "Dot size", 0.8, 2.4, 0.1) + chk("bylinks", "Larger dots for more links") + '</fieldset>' +
         '<fieldset><legend>Colour</legend><label class="lm-row"><span>Palette</span><select data-c="palette"><option value="okabe">Okabe–Ito (colour-blind safe)</option><option value="vivid">Vivid</option><option value="mono">Shades of one colour</option></select></label>' +
           chk("tint", "Lighter tint for important and useful") + '</fieldset>' +
-        '<fieldset><legend>Labels</legend>' + chk("labId", "Number (G1.2, §7)") + chk("labName", "Name") + chk("labLevel", "Level (critical, important, useful)") + chk("labAll", "Show labels on every dot") + '</fieldset>' +
+        '<fieldset><legend>Labels</legend>' + chk("labId", "Number (G1.2, §7)") + chk("labName", "Name") + chk("labLevel", "Level (critical, important, useful)") + chk("labEffort", "Effort (① file to ④ code)") + chk("dotEffort", "Effort number inside the dot") + chk("labAll", "Show labels on every dot") + '</fieldset>' +
         '<button type="button" class="lm-set-reset">Reset to defaults</button></div>';
     }
     function chip(k, label) { return '<button type="button" class="lm-chip" data-f="' + k + '" aria-pressed="' + show[k] + '">' + label + '</button>'; }
@@ -195,7 +228,8 @@
       g.setAttribute("aria-label", n.u ? n.u.label + ": " + n.u.title : "Source: " + n.e.label);
       if (n.u && n.u.level) g.classList.add("lm-lv-" + n.u.level);
       var c = document.createElementNS(NS, "circle"); g.appendChild(c); n.c = c;
-      if (n.kind !== "ext") { var t = document.createElementNS(NS, "text"); g.appendChild(t); n.t = t; }
+      if (n.u && n.u.effort.length) { var ti = document.createElementNS(NS, "text"); ti.setAttribute("class", "lm-in"); ti.setAttribute("dy", "0.35em"); ti.textContent = n.u.effort[0]; g.appendChild(ti); n.ti = ti; }
+      if (n.kind !== "ext") { var t = document.createElementNS(NS, "text"); t.setAttribute("class", "lm-lb"); g.appendChild(t); n.t = t; }
       n.el = g; gN.appendChild(g);
       g.addEventListener("mouseenter", function () { hover(n); });
       g.addEventListener("mouseleave", function () { hover(null); });
@@ -210,7 +244,8 @@
       var p = [];
       if (cfg.labId || (!cfg.labName && !cfg.labLevel)) p.push(n.u.label);
       if (cfg.labName) p.push(cut(n.u.title, 26));
-      if (cfg.labLevel && n.u.level) p.push(n.u.level);
+      if (cfg.labLevel && n.u.levels.length) p.push(n.u.levels.join("/"));
+      if (cfg.labEffort && n.u.effort.length) p.push(n.u.effort.map(function (k) { return CIRC[k]; }).join(""));
       return p.join(" · ");
     }
     function draw() {
@@ -218,6 +253,7 @@
         n.el.setAttribute("transform", "translate(" + n.x.toFixed(1) + "," + n.y.toFixed(1) + ")");
         n.c.setAttribute("r", n.r.toFixed(1));
         if (n.t) { n.t.textContent = labelText(n); n.t.setAttribute("y", (-n.r - 3).toFixed(1)); }
+        if (n.ti) n.ti.setAttribute("font-size", Math.max(6, n.r * 1.25).toFixed(1));
       });
       links.forEach(function (l) {
         l.el.setAttribute("d", curve(l));
@@ -227,6 +263,7 @@
       host.setAttribute("data-palette", cfg.palette);
       host.classList.toggle("lm-tint", cfg.tint);
       host.classList.toggle("lm-alllabels", cfg.labAll);
+      host.classList.toggle("lm-dotef", cfg.dotEffort);
     }
     function relayout() { nodes.forEach(function (n) { n.r = radius(n); }); layout(nodes, links, cfg.spacing); draw(); var f = pinned || cur; if (f && visible(f)) focusView(f); else fit(true); }
     draw();
@@ -294,7 +331,21 @@
       var b = ev.target.closest(".lm-chip"); if (!b) return;
       var k = b.dataset.f; show[k] = !show[k]; b.setAttribute("aria-pressed", show[k]); render(); fit(true);
     });
-    var query = "";
+    var query = "", hl = null;
+    host.querySelector(".lm-legend").addEventListener("click", function (ev) {
+      var b = ev.target.closest(".lm-lg"); if (!b) return;
+      hl = hl === b.dataset.hl ? null : b.dataset.hl;
+      host.querySelectorAll(".lm-lg").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.hl === hl); });
+      render();
+    });
+    function hlNode(n) {
+      if (!hl) return false;
+      if (hl.charAt(0) === "p") return n.part === hl.slice(1);
+      if (hl.indexOf("lv-") === 0) return !!n.u && n.u.levels.indexOf(hl.slice(3)) >= 0;
+      if (hl.indexOf("ef-") === 0) return !!n.u && n.u.effort.indexOf(+hl.slice(3)) >= 0;
+      return false;
+    }
+    function hlEdge(l) { return hl === "eref" ? l.type === "ref" : hl === "eext" ? (l.type === "ext" || l.type === "refs") : false; }
     host.querySelector(".lm-search").addEventListener("input", function (ev) { query = ev.target.value.trim().toLowerCase(); render(); });
 
     function visible(n) {
@@ -303,7 +354,10 @@
         return n.adj.some(function (l) { return (show.refs || l.type !== "refs") && visible(l.s); });
       }
       if (n.part === "R") return show.refs;
-      return !!show[n.part];
+      if (!show[n.part]) return false;
+      if (n.u && n.u.levels.length && !n.u.levels.some(function (l) { return show[l]; })) return false;
+      if (n.u && n.u.effort.length && !n.u.effort.some(function (k) { return show["e" + k]; })) return false;
+      return true;
     }
     function edgeVisible(l) { return (l.type === "tree" ? show.tree : l.type === "refs" ? show.refs : true) && visible(l.s) && visible(l.t); }
 
@@ -314,28 +368,32 @@
       return s;
     }
     function render() {
-      var f = hov || pinned || cur, near = focusSet(f), has = !!f;
+      var f = hov || pinned || cur, near = focusSet(f), has = !!f && !hl, edgeHl = hl === "eref" || hl === "eext", hlEnds = {};
+      if (edgeHl) links.forEach(function (l) { if (hlEdge(l) && edgeVisible(l)) { hlEnds[l.s.key] = 1; hlEnds[l.t.key] = 1; } });
       nodes.forEach(function (n) {
+        var h = hl ? (edgeHl ? !!hlEnds[n.key] : hlNode(n)) : false;
         var v = visible(n), m = query && (n.label + " " + (n.u ? n.u.title + " " + n.u.desc : n.e.url)).toLowerCase().indexOf(query) >= 0;
         n.el.style.display = v ? "" : "none";
         n.el.classList.toggle("is-cur", !!cur && n === cur);
         n.el.classList.toggle("is-pin", !!pinned && n === pinned);
         n.el.classList.toggle("is-near", has && !!near[n.key]);
-        n.el.classList.toggle("is-dim", (has && !near[n.key]) || (!!query && !m));
-        n.el.classList.toggle("is-match", !!query && m);
+        n.el.classList.toggle("is-dim", (has && !near[n.key]) || (!!query && !m) || (!!hl && !h));
+        n.el.classList.toggle("is-match", (!!query && m) || h);
       });
       links.forEach(function (l) {
         var v = edgeVisible(l);
         l.el.style.display = v ? "" : "none";
-        l.el.classList.toggle("is-near", has && (l.s === f || l.t === f));
-        l.el.classList.toggle("is-dim", has && !(l.s === f || l.t === f));
+        var lh = hl ? (edgeHl ? hlEdge(l) : hlNode(l.s) && hlNode(l.t)) : false;
+        l.el.classList.toggle("is-near", (has && (l.s === f || l.t === f)) || lh);
+        l.el.classList.toggle("is-dim", (has && !(l.s === f || l.t === f)) || (!!hl && !lh));
       });
     }
     function hover(n) { hov = n; render(); if (n) showTip(n); else if (pinned) showTip(pinned); else hideTip(); }
     function showTip(n) {
       var h;
       if (n.u) {
-        h = '<b>' + esc(n.u.label) + '</b> · ' + esc(n.u.title) + (n.u.level ? ' <span class="lm-lvl">' + esc(n.u.level) + '</span>' : '') +
+        h = '<b>' + esc(n.u.label) + '</b> · ' + esc(n.u.title) + n.u.levels.map(function (l) { return ' <span class="lm-lvl">' + esc(l) + '</span>'; }).join("") +
+            (n.u.effort.length ? '<p class="lm-rel">Effort: ' + n.u.effort.map(function (k) { return CIRC[k] + " " + EFFORT[k]; }).join(", ") + '</p>' : '') +
             (n.u.desc ? '<p>' + esc(n.u.desc) + '</p>' : '') + refsLine(n) + '<p class="lm-hint">' + (opts.hint || "Click to go there in the text") + '</p>';
       } else {
         h = '<b>' + esc(n.e.label) + '</b> <span class="lm-host">' + esc(n.e.host) + '</span><p>Cited in ' +
