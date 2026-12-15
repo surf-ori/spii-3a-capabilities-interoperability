@@ -1,17 +1,17 @@
 # SPII Practical Interoperability Guidelines
 
-**Deliverable 3A of SPII · Draft 0.3 · 11 December 2026**
+**Deliverable 3A of SPII · Draft 0.4 · 15 December 2026**
 
 > **Status: draft for discussion.** Nothing here is agreed yet. This draft brings together two
 > pieces of work:
 >
-> - **Part B, the FAIR metadata recommendations,** follows the working document *Connecting Dutch
->   Open Science Infrastructures: creating a practical pathway to interoperability* (version
->   22 November 2026) of the SPII interoperability team (see section 12). Items marked
->   *(under discussion)* are still open there. The final version of that document is expected at
->   the end of December 2026; this part will follow it.
-> - **Part C, interoperability between tools** (discovery, description, data contracts, agent
->   access), comes from draft 0.1 of these guidelines (8 December 2026) and the meeting of the SPII
+> - **Part B, research objects: the FAIR metadata recommendations,** follows the working document
+>   *Connecting Dutch Open Science Infrastructures: creating a practical pathway to interoperability*
+>   of the SPII interoperability team, in its version after the second review round (15 December 2026;
+>   see section 12). Items marked *(under discussion)* are still open there. The final version of that
+>   document is expected at the end of December 2026; this part will follow it.
+> - **Part C, the service: interoperability between tools** (discovery, description, data contracts,
+>   agent access), comes from draft 0.1 of these guidelines (8 December 2026) and the meeting of the SPII
 >   core group on 9 December 2026. Draft 0.3 (11 December 2026) adds the open standards that make
 >   Part C checkable: registered well-known addresses, Event Notifications with Linked Data
 >   Notifications, the Solid Protocol, Really Simple Licensing (RSL) and Agentic Resource Discovery
@@ -37,6 +37,9 @@ pragmatic and possible without much programming knowledge:
 
 Where a standard allows more than one route, the guidelines accept the easiest one. An HTTP header
 is never the only accepted route.
+
+**What to do.** Each recommendation ends with *What to do*: the concrete steps for an infrastructure
+provider. The Interoperability Assessment Tool (3B) shows the same steps next to each answer.
 
 **Checked automatically.** Each recommendation says how it can be checked from the address of the
 infrastructure or of one of its landing pages, without anyone filling in a form. That is how the
@@ -110,9 +113,12 @@ neighbours.
 - **Research resources:** publications, datasets and software first; other research outputs later.
 - **Level:** the exchange of FAIR metadata between infrastructures (Part B), and the hand-over between
   tools along the researcher's journey (Part C). Interoperability of the data themselves ("data
-  integration" in EOSC terms) is left to EOSC. *(under discussion)* Data formats for bulk data, such as
-  Parquet or Iceberg, are outside this version; bulk exchange of metadata (dumps, updates, deletions,
-  versioned snapshots) is a topic for a later version.
+  integration" in EOSC terms) is left to EOSC, so formats for the data themselves are not prescribed in
+  this version. For the bulk exchange of metadata, however, open columnar formats such as
+  [Apache Parquet](https://parquet.apache.org/) are established practice and already in use in Dutch Open
+  Science infrastructures; this route is included under A1. Further agreements on bulk exchange (updates,
+  deletions, versioned snapshots, and table formats such as Apache Iceberg) are a topic for a later
+  version.
 - **Kind of interoperability:** technical, syntactic and semantic. Legal and organisational
   interoperability follow in later versions.
 
@@ -151,7 +157,7 @@ interoperability team, or is added to Part C in this draft.
 | 2.1.2 | useful | Machine-readable dataset descriptions for machine learning, such as [Croissant](https://docs.mlcommons.org/croissant/docs/croissant-spec.html) | Added: G4.6 |
 | 2.1.3 | critical | Machine-readable metadata for every dataset | Covered: F1–F3, IR1–IR4 |
 | 2.1.4 | important | Mappings between data structures, values and vocabularies | Added: G3.7 |
-| 2.1.5 | important | Semantic bundles: data with schema, vocabulary links, mappings, provenance and catalogue metadata, for example as RO-Crate | Partly: F3 (RO-Crate, under discussion), G3.5 |
+| 2.1.5 | important | Semantic bundles: data with schema, vocabulary links, mappings, provenance and catalogue metadata, for example as RO-Crate | Partly: F3 (RO-Crate), G3.5 |
 | 2.2.1 | critical | The latest DCAT as baseline for datasets, catalogues and data services, reusing application profiles (DCAT-AP and others); for DataCite or schema.org, a mapping to DCAT | Partly: F3 (DCAT for data; for publications the OpenAIRE profile of DataCite that the EOSC EU Node requires), G2.6 (data services, now important); proposal: a DCAT mapping for DataCite and schema.org records |
 | 2.2.2 | critical | Vocabularies and identifier schemes as IRIs: SPDX, ROR, ORCID, RAiD, PIDINST; community SKOS vocabularies; CDIF universals | Covered: F1, IR1, IR2, IR4; universals not yet |
 | 2.2.3 | important | CodeMeta for software, MOD for semantic artefacts, SKG-IF for exchange between knowledge graphs | Partly: F3 (CodeMeta), G2.6; proposal: SKG-IF; MOD for the SPII vocabularies (section 11) |
@@ -180,14 +186,23 @@ see G4.7).
 
 The kick-off meeting of the SPII core group (9 December 2026) named two kinds of interoperability:
 
-- **One size fits all: FAIR metadata.** Every infrastructure that holds research objects lets their
-  FAIR metadata circulate. This is **Part B**.
+- **One size fits all: FAIR metadata of research objects.** Every infrastructure that holds research
+  objects lets their FAIR metadata circulate. This is **Part B**: the interoperability and the standards
+  of the *research objects* (publications, data, software).
 - **One size does not fit all: the researcher's journey.** Specific infrastructures need more
   intensive forms of interoperability to make the researcher's workflow seamless: the hand-over of a
   research object from one tool to the next, without download and upload. PRISM (MaLDReTH II) names
   the interaction types: metadata exchange, API integration, data exchange, file format conversion,
   plugin or extension, direct database connection, web service, and other (such as MCP for AI agents).
-  This is **Part C**.
+  This is **Part C**: the interoperability of the *service* itself.
+
+In the terms of the [GORC International Model](https://doi.org/10.15497/RDA00119) (the elements SPII
+uses across its deliverables):
+
+| Part | About | GORC elements |
+|---|---|---|
+| **B** | the research objects a service holds | **Research objects**, with **Interoperability** and **Standards & conventions** |
+| **C** | the service and its hand-over to other tools | **Services & tools**, with **Interoperability** and **Standards & conventions**; **ICT infrastructure** for access (section 7) |
 
 Recording every relation in a central tool (as PRISM does) needs everyone to fill it in, and the
 number of relations grows fast. Part C therefore advises standards with which each tool states its
@@ -207,11 +222,16 @@ recommendations of Part B work in practice between machines:
 
 ---
 
-# Part B. FAIR metadata recommendations
+# Part B. Research objects: FAIR metadata recommendations
 
-From the working document of the SPII interoperability team (version 22 November 2026). The text of
-the recommendations follows that document; the lines **Check** and **Effort** are additions of this
-draft, for the assessment tool (3B).
+<div class="gorc-tiles" data-lit="research-objects interoperability standards" data-half="" data-label="Part B: research objects, interoperability, standards"></div>
+
+*For every infrastructure that holds research objects.* Part B is about the research objects
+(publications, data, software) and the standards for their metadata.
+
+From the working document of the SPII interoperability team (version of 15 December 2026, after the
+second review round). The text of the recommendations follows that document; the lines **Check**,
+**Effort** and **What to do** are additions of this draft, for the assessment tool (3B).
 
 The ultimate goal of FAIR is reuse: F, A and I are all needed to enable R. The metadata for F make a
 resource findable; those for A state how it can be accessed; those for I and R describe aspects of its
@@ -230,7 +250,7 @@ identifiers.
 
 - **Critical:** publications and datasets: a DOI (or a Handle for publications); software: a DOI or a
   SWHID; people: ORCID or ISNI; affiliations: ROR.
-- **Important:** funding: *(under discussion)* the funder's ROR with a grant DOI, or, where the funder
+- **Important:** funding: the funder's ROR with a grant DOI, or, where the funder
   issues no grant DOIs, the funder's ROR with the grant number; versions: where applicable each version
   has its own PID, and the relation between versions is visible through the PID structure (a concept
   DOI) or through relations (such as IsNewVersionOf); RAiD for research projects (see IR4).
@@ -241,6 +261,11 @@ identifiers.
 - **Check:** the metadata record (found through F3 or G1.3) contains identifiers of these types, and
   they resolve (DOI via doi.org, ORCID via orcid.org, ROR via ror.org).
 - **Effort:** none extra where the repository mints PIDs; otherwise ④.
+- **What to do:** let your system mint or register a DOI for every publication, dataset and software
+  release (with DataCite or Crossref, often a setting in the repository software); for software, a SWHID
+  from Software Heritage is an alternative. Store people as ORCID IRIs (`https://orcid.org/…`) and
+  organisations as ROR IRIs (`https://ror.org/…`) in the metadata record, not only as names. Give each new
+  version its own DOI and relate it to the earlier one (a concept DOI, or `IsNewVersionOf`).
 - *Sources:* [CDIF Core profile](https://cross-domain-interoperability-framework.github.io/cdifbook/metadata/core/) ·
   [TF-2026 §2.2.2](https://doi.org/10.5281/zenodo.22831063) · [ORCID](https://orcid.org) ·
   [ROR](https://ror.org) · [SWHID](https://www.swhid.org) · [RAiD](https://www.raid.org) ·
@@ -255,6 +280,9 @@ identifiers.
   way. *(under discussion)* Licence and access status can also support discovery; see IR2.
 - **Check:** the record has these elements, with values.
 - **Effort:** none extra in most repositories; ② or ④ otherwise.
+- **What to do:** check that every exported record has the resource type, the title, the creators, the
+  creation date, the date of open availability and the version, each with a value; make these fields
+  required in the deposit form; add the publisher where it applies.
 - *Sources:* [CDIF Core profile](https://cross-domain-interoperability-framework.github.io/cdifbook/metadata/core/) ·
   [CDIF Discovery profile](https://cross-domain-interoperability-framework.github.io/cdifbook/metadata/discovery/) ·
   [TF-2026 §2.2.1](https://doi.org/10.5281/zenodo.22831063) ·
@@ -262,29 +290,37 @@ identifiers.
 
 ### F3. The metadata exchange format
 
-- **Recommended format:** JSON-LD as the serialisation for exchanging metadata. *(under discussion)*
-  RO-Crate where a set of related resources is exchanged as one package. This concerns the interface
-  only: an infrastructure need not store its metadata as linked data.
-- **Recommended schemas:** DCAT for research data; CodeMeta for software; schema.org may also apply.
-  *(under discussion, changed in draft 0.3)* For publications, and for every research product that should
-  be findable in EOSC: the [OpenAIRE Guidelines](https://guidelines.openaire.eu/en/latest/), each for its
-  kind of system:
-  - the [OpenAIRE Guidelines for Literature Repository Managers](https://openaire-guidelines-for-literature-repository-managers.readthedocs.io/en/v4.0.0/),
-    version 4, for literature, institutional and thematic repositories: an application profile based on
-    Dublin Core and DataCite, OAI-PMH `metadataPrefix` `oai_openaire`. This is the profile the EOSC EU Node
-    requires (see below);
-  - the [OpenAIRE Guidelines for CRIS Managers](https://openaire-guidelines-for-cris-managers.readthedocs.io/en/v1.2.0/),
-    version 1.2, for CRIS systems: CERIF XML;
-  - the [OpenAIRE Guidelines for Data Archives](https://guidelines.openaire.eu/en/latest/data/index.html), for
-    data archives: based on DataCite, alongside DCAT.
+- **Recommended format:** JSON-LD as the serialisation for exchanging metadata. RO-Crate is recommended
+  where a set of related resources is exchanged as one package. This concerns the interface only: an
+  infrastructure can store its metadata internally in the format most suitable to its needs.
+- **Recommended schemas:**
+  - *research data:* DCAT;
+  - *research software:* CodeMeta; schema.org may also apply;
+  - *publications:* CDIF and TF-2026 do not name a single schema for publications. The cross-domain minimal
+    set (F2) applies in any case. For publication-specific metadata, follow the
+    [OpenAIRE Guidelines](https://guidelines.openaire.eu/en/latest/) that apply to the type of system. They
+    are the guidelines of the EOSC Federation's resource catalogues, and they lead for literature, data and
+    software that should be findable in EOSC:
+    - literature, institutional and thematic repositories: the
+      [OpenAIRE Guidelines for Literature Repository Managers](https://openaire-guidelines-for-literature-repository-managers.readthedocs.io/en/v4.0.0/),
+      version 4 (`oai_openaire`), an application profile based on Dublin Core and DataCite. This is the
+      profile the EOSC EU Node requires for the registration of research product catalogues (see below);
+    - CRIS systems: the [OpenAIRE Guidelines for CRIS Managers](https://openaire-guidelines-for-cris-managers.readthedocs.io/en/v1.2.0/),
+      version 1.2 (CERIF-XML);
+    - data archives: the [OpenAIRE Guidelines for Data Archives](https://guidelines.openaire.eu/en/latest/data/index.html),
+      based on DataCite, alongside DCAT.
 
-  DataCite remains the basis of the literature and data profiles and of DOI registration.
+  DataCite or Crossref remain the schema for registering the DOI itself, depending on the registration
+  agency used. For exchange with scientific knowledge graphs, TF-2026 recommends
+  [SKG-IF](https://www.rd-alliance.org/groups/scientific-knowledge-graphs-interoperability-framework-skg-if-wg/).
+  Note that the OpenAIRE profiles are XML-based and harvested via OAI-PMH (see A1); they exist alongside
+  the JSON-LD recommendation above.
 - **Important:** in addition, schema.org in JSON-LD for discovery, for example embedded in the landing
   page.
 - *Notes:* crosswalks between metadata schemas exist or are being developed (for example between
   DataCite and schema.org by TS4NFDI). They are useful, but information may get lost; the minimal set
   (F2) limits that loss.
-- *Why the OpenAIRE Guidelines (draft 0.3):* the working document of 22 November recommends "DataCite for
+- *Why the OpenAIRE Guidelines (since draft 0.3, taken over in the working document of 15 December):* the working document of 22 November recommends "DataCite for
   publications (supplemented with Crossref elements where needed)", without further argument; its sources
   (the CDIF checklist and TF-2026 §2.2.1) do not prescribe it. EOSC does prescribe a format. The
   [EOSC Federation Handbook](https://doi.org/10.5281/zenodo.18454649) (version 2, January 2026) makes the Resource Catalogues capability (FC-2) mandatory for
@@ -297,15 +333,23 @@ identifiers.
   aggregators, journals and CRIS systems (CRIS systems through the euroCRIS directory DRIS).
   Catalogues run by the OpenAIRE Graph, such as the Netherlands Research Portal, comply by default. The DURF
   project is aligning Dutch repositories and CRIS systems on these guidelines; DURF was not represented in
-  the workshop of 4 November. This change is proposed to the interoperability team.
+  the workshop of 4 November.
 - **Check:** the landing page embeds JSON-LD (schema.org), or links a metadata record with
   `describedby` (G1.3) that parses as JSON-LD in one of the recommended schemas.
 - **Effort:** ② (embedded JSON-LD in the page template) or ① (a JSON-LD file per resource, linked).
+- **What to do:** add a `<script type="application/ld+json">` block with the schema.org description of
+  the resource to the landing page template, or publish a JSON-LD file per resource and link it with
+  `describedby`. Use DCAT for datasets and CodeMeta for software. If your system holds publications, or
+  other research products that should be findable in EOSC, offer the OpenAIRE profile for your kind of
+  system over OAI-PMH (`oai_openaire` for a repository, CERIF-XML for a CRIS) and register the system as a
+  data source in [OpenAIRE PROVIDE](https://provide.openaire.eu/).
 - *Sources:* [CDIF checklist for implementation](https://cross-domain-interoperability-framework.github.io/cdifbook/background/checklistforimplementation) ·
   [TF-2026 §2.2.1](https://doi.org/10.5281/zenodo.22831063) · [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) ·
   [DataCite 4.7](https://datacite-metadata-schema.readthedocs.io/en/4.7/) · [CodeMeta](https://codemeta.github.io/) ·
   [schema.org](https://schema.org) · [RO-Crate](https://www.researchobject.org/ro-crate/) ·
-  [TS4NFDI](https://ts4nfdi.github.io/api-gateway/)
+  [TS4NFDI](https://ts4nfdi.github.io/api-gateway/) · [OpenAIRE Guidelines](https://guidelines.openaire.eu/en/latest/) ·
+  [SKG-IF](https://www.rd-alliance.org/groups/scientific-knowledge-graphs-interoperability-framework-skg-if-wg/) ·
+  [Registration of EOSC Research Product Catalogues in the EOSC EU Node](https://doi.org/10.5281/zenodo.23495147)
 
 ## 4. Accessible
 
@@ -313,31 +357,42 @@ identifiers.
 
 ### A1. The metadata are retrievable through standardised protocols
 
-No single protocol is prescribed, as several common standards are in use. *(under discussion)* The
-routes below serve different purposes and complement each other:
+No single protocol is prescribed, as several common standards are in use.
 
-- retrieve the metadata of one resource: metadata embedded in or linked from the landing page; FAIR
-  Signposting;
-- harvest a collection: OAI-PMH (used by Zenodo, among others), for EOSC with the OpenAIRE profile
-  `oai_openaire` (see F3); a sitemap;
-- query metadata: an API endpoint documented with OpenAPI; a SPARQL endpoint;
-- send notifications about new or changed resources: COAR Notify;
-- advertise which interfaces are available: FAIRiCat.
-
-*(under discussion)* For HTTP APIs, the OpenAPI description should cover the operations, response
-structures, pagination, error handling and access requirements. Whatever route is chosen, an
-infrastructure should describe how access to the resource itself can be obtained, also when
-conditions apply.
-
+- **Recommended by CDIF, as the basis for every infrastructure:**
+  - metadata in JSON-LD embedded in, or linked from, the landing page of each resource (F3);
+  - a sitemap that lists the landing pages, so that aggregators can find and harvest them;
+  - FAIR Signposting, which points machines from the landing page to the metadata, the PID and the
+    content (G1.3).
+- **Other widely used routes, to be added depending on the use case.** They serve different purposes and
+  complement each other:
+  - harvest a collection: OAI-PMH (widely used, and required by OpenAIRE and the EOSC EU Node; it carries
+    XML only, so JSON-LD cannot be offered through it);
+  - query metadata: an API endpoint documented with OpenAPI; a SPARQL endpoint;
+  - send notifications about new or changed resources: COAR Notify;
+  - advertise which interfaces are available: FAIRiCat;
+  - offer the complete metadata set as a bulk download: a dump in an open, documented format such as
+    Apache Parquet.
+- For HTTP APIs, the OpenAPI description should cover the operations, response structures, pagination,
+  error handling and access requirements.
+- Whatever route is chosen, an infrastructure should describe how access to the resource itself can be
+  obtained, also when conditions apply.
 - *Notes:* only metadata that machines can retrieve can be found and reused by other infrastructures.
 - **Check:** the API catalogue (G1.1) lists at least one of these routes, and it answers: OAI-PMH
   `Identify`, an OpenAPI document, a SPARQL endpoint, a sitemap, or Signposting on landing pages.
 - **Effort:** ① for a sitemap and the API catalogue; ② for Signposting with `<link>` elements; ④ for
   OAI-PMH, an API or SPARQL (often already in repository software).
+- **What to do:** start with the CDIF basis: JSON-LD in or linked from every landing page (F3), a
+  `sitemap.xml` with all landing pages (named in `robots.txt` with a `Sitemap:` line), and Signposting links
+  on the landing pages (G1.3). Then add the routes your users need: OAI-PMH (needed for OpenAIRE and the
+  EOSC EU Node), an API with an OpenAPI description, SPARQL, COAR Notify or a Parquet dump of all metadata.
+  List every route in your API catalogue (G1.1).
 - *Sources:* [CDIF checklist](https://cross-domain-interoperability-framework.github.io/cdifbook/background/checklistforimplementation) ·
   [FAIR Signposting](https://signposting.org/FAIR/) · [FAIRiCat](https://signposting.org/FAIRiCat/) ·
   [OAI-PMH](https://www.openarchives.org/pmh/) · [COAR Notify](https://coar-notify.net) ·
-  [OpenAPI](https://www.openapis.org) · [OpenAIRE Guidelines](https://guidelines.openaire.eu/)
+  [OpenAPI](https://www.openapis.org) · [OpenAIRE Guidelines](https://guidelines.openaire.eu/) ·
+  [Apache Parquet](https://parquet.apache.org/) ·
+  [Registration of EOSC Research Product Catalogues in the EOSC EU Node](https://doi.org/10.5281/zenodo.23495147)
 
 ## 5. Interoperable and reusable
 
@@ -353,6 +408,10 @@ resource. They are combined here because they are closely intertwined.*
 - *Notes:* shared vocabularies make a value mean the same in every infrastructure.
 - **Check:** resource type and access status are IRIs from the COAR vocabularies.
 - **Effort:** ② or ④ (a mapping in the metadata export).
+- **What to do:** map your resource types and access statuses to COAR IRIs in the metadata export (for
+  example a dataset is `http://purl.org/coar/resource_type/c_ddb1`, open access is
+  `http://purl.org/coar/access_right/c_abf2`); for domain terms, pick an existing vocabulary whose terms
+  have IRIs.
 - *Sources:* [CDIF Concept Scheme profile](https://cross-domain-interoperability-framework.github.io/cdifbook/controlled-vocabularies/conceptprofile/) ·
   [TF-2026 §2.2.2](https://doi.org/10.5281/zenodo.22831063) · [COAR Vocabularies](https://vocabularies.coar-repositories.org/)
 
@@ -365,6 +424,9 @@ resource. They are combined here because they are closely intertwined.*
 - **Check:** every record has an access status IRI and a licence IRI; with Signposting, the landing
   page also has a `license` link.
 - **Effort:** ② or ④.
+- **What to do:** add to every record the access status (a COAR Access Rights IRI) and the licence as an
+  IRI (for example `https://creativecommons.org/licenses/by/4.0/` or an SPDX licence URL); put the same
+  licence on the landing page with `<link rel="license" href="…">`.
 - *Sources:* [CDIF Core profile](https://cross-domain-interoperability-framework.github.io/cdifbook/metadata/core/) ·
   [TF-2026 §2.2.2](https://doi.org/10.5281/zenodo.22831063) · [COAR Access Rights](https://vocabularies.coar-repositories.org/access_rights/) ·
   [SPDX License List](https://spdx.org/licenses/) · [Creative Commons](https://creativecommons.org/licenses/)
@@ -376,6 +438,8 @@ resource. They are combined here because they are closely intertwined.*
 - *Notes:* machine-readable conditions allow access requests to be handled, partly, automatically.
 - **Check:** restricted resources link an ODRL policy that parses.
 - **Effort:** ① (an ODRL policy file per kind of condition) to ④.
+- **What to do:** only if access is restricted: write the conditions as an ODRL policy (a JSON-LD file per
+  kind of condition), link it from the record, and say who decides on access and how to ask for it.
 - *Sources:* [CDIF Data Access](https://cross-domain-interoperability-framework.github.io/cdifbook/data-access/intro/) ·
   [ODRL](https://www.w3.org/TR/odrl-model/)
 
@@ -390,12 +454,21 @@ resource. They are combined here because they are closely intertwined.*
 - **Check:** relation types from the DataCite vocabulary are present where versions or sources exist;
   contributor roles, if given, are CRediT IRIs.
 - **Effort:** ② or ④.
+- **What to do:** record the relations to versions and sources with DataCite relation types
+  (`IsNewVersionOf`, `IsDerivedFrom`, `IsSupplementTo`); add the RAiD of the project where there is one; if
+  you record contributor roles, use the CRediT IRIs.
 - *Sources:* [RAiD](https://www.raid.org) · [DataCite 4.7](https://datacite-metadata-schema.readthedocs.io/en/4.7/) ·
   [PROV-O](https://www.w3.org/TR/prov-o/) · [CRediT](https://credit.niso.org/) · [RO-Crate](https://www.researchobject.org/ro-crate/)
 
 ---
 
-# Part C. Interoperability between tools
+# Part C. The service: interoperability between tools
+
+<div class="gorc-tiles" data-lit="services interoperability standards" data-half="ict" data-label="Part C: services and tools, interoperability, standards; ICT for access"></div>
+
+*For every service that hands research objects to other tools.* Part C is about the service itself: how
+it is found, described, connected and used by agents. The research objects it delivers keep the FAIR
+metadata of Part B, also inside the data contracts (G3).
 
 ## 6. A frictionless researcher journey
 
@@ -433,20 +506,24 @@ in the API catalogue (G1.2, G1.4).
   OpenAPI document (`service-desc`) and, where available, a status or metadata endpoint
   (`service-meta`). This is the pattern FAIRiCat defines for repositories (OAI-PMH, SPARQL, sitemaps),
   and so the advertisement route of A1.
+  *What to do:* write a JSON file that lists each of your APIs with a link to its documentation (`service-doc`) and to its OpenAPI file (`service-desc`); serve it at `/.well-known/api-catalog` with the content type `application/linkset+json`. The service description form of 2B makes this file for you.
   *Check:* fetch the address and parse the Link Set. *Effort:* ① (some hosts need a setting to serve
   `/.well-known/` with the right content type).
 - **G1.2 Service description (critical).** A tool publishes its service description (G2) at a stable
   address and links it from the API catalogue and from its home page with `describedby`.
+  *What to do:* publish your service description (G2.1) at a stable address, list it in your API catalogue, and add `<link rel="describedby" type="application/json" href="…">` to your home page.
   *Check:* the link resolves to a valid description. *Effort:* ① and ②.
 - **G1.3 Signposting on landing pages (important).** Landing pages of research objects carry FAIR
   Signposting: `cite-as`, `describedby`, `item`, `license`, `type`, `author`, and a `linkset` at level 2.
   The next tool then fetches the object and its metadata by following links: a deep link replaces
-  download and upload. *Check:* fetch a landing page and read the links. *Effort:* ② with `<link>`
+  download and upload. *What to do:* add `<link>` elements to the landing page template of your research objects: `cite-as` (the PID), `describedby` (the metadata record), `item` (each file), `license`, `type` and `author` (ORCID).
+  *Check:* fetch a landing page and read the links. *Effort:* ② with `<link>`
   elements in the page template, or ① with a Link Set file per page; ③ HTTP `Link` headers are
   optional.
 - **G1.4 Interoperability partners (important).** A tool lists, next to its own interfaces, the data
   contracts (G3) it offers and the ones it consumes, with the tools at the other end. These links make
-  the network visible. *Check:* follow the links to the partners' catalogues. *Effort:* ①.
+  the network visible. *What to do:* for each data contract you offer or use, add a link in your API catalogue to the contract (G3.1) and to the API catalogue of the tool at the other end.
+  *Check:* follow the links to the partners' catalogues. *Effort:* ①.
 - **G1.5 An inbox for notifications (important).** A tool that takes part in hand-overs by notification
   (G3.6) has a [Linked Data Notifications](https://www.w3.org/TR/ldn/) (LDN) inbox, and makes it
   discoverable as [Event Notifications in Value-Adding Networks](https://www.eventnotifications.net)
@@ -455,12 +532,14 @@ in the API catalogue (G1.2, G1.4).
   `https://eventnotifications.net/profile` names the community profile the inbox follows, such as COAR
   Notify (§7.3). The tool also lists the inbox and its service description in its API catalogue, as Event
   Notifications suggests for service descriptions (§7.4).
+  *What to do:* if you take part in hand-overs by notification, run an LDN inbox (COAR Notify software has one), point to it from your home page with `<link rel="http://www.w3.org/ns/ldp#inbox" href="…">`, and list it in your API catalogue.
   *Check:* find the inbox link from the address, and fetch the inbox (an LDN inbox answers a GET with the
   list of notifications it accepted, or refuses access). *Effort:* ② for the link; ④ for the inbox itself.
 - **G1.6 Routing tables (useful).** A tool keeps a table of compatible services by harvesting its
   partners' catalogues, adds a link to its own catalogue when it starts using another tool's contract,
   and may announce the new relation with a notification (an *Announce* in Event Notifications; COAR
-  Notify *Announce Relationship*). *Check:* links are found in both directions. *Effort:* ①, with ④ for
+  Notify *Announce Relationship*). *What to do:* when you start using another tool's contract, add that relation to your API catalogue; you may announce it to the partner with a notification.
+  *Check:* links are found in both directions. *Effort:* ①, with ④ for
   notifications.
 - **G1.7 Registered well-known addresses where they apply (useful).** Where a tool offers one of these
   functions, it publishes it at the registered address, so that others find it without being told:
@@ -474,6 +553,7 @@ in the API catalogue (G1.2, G1.4).
   - `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)): whom to tell about
     a security problem.
 
+  *What to do:* for each of these functions your service offers, publish the file at its registered address; every service can at least publish `/.well-known/security.txt` with a `Contact:` line.
   *Check:* fetch each address; a 404 is fine when the tool does not offer the function. *Effort:* ① each.
 
   *EOSC Nodes.* An infrastructure that is an EOSC Node, such as a national node, also publishes the
@@ -493,6 +573,7 @@ in the API catalogue (G1.2, G1.4).
   so browser-based tools (such as the assessment tool, 3B), catalogues and agents that run in a browser
   cannot use them. The header suits public, read-only files without sign-in; do not combine it with
   credentials. GitHub Pages sends it already.
+  *What to do:* add the header `Access-Control-Allow-Origin: *` for the public files of G1 to G4 only (Apache: `Header set Access-Control-Allow-Origin "*"`; nginx: `add_header Access-Control-Allow-Origin *;`).
   *Check:* fetch the files with an `Origin` header and read `Access-Control-Allow-Origin` in the answer.
   *Effort:* ③ (one line in the server configuration), or none on hosts that send it already.
 
@@ -509,15 +590,20 @@ the catalogues of the EOSC Nodes and placed on the SPII landscape.
   ([EOSC service catalogue specifications](https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0),
   v2.0.0), with at least the required fields: id, name, webpage, description, scientific domains,
   categories, target users, language availabilities, technology readiness level and order type.
+  *What to do:* describe your service in the service description form of 2B, or write the EOSC Service Bundle JSON by hand, with all required fields; publish the JSON at a stable address (G1.2).
   *Check:* validate against the specification. *Effort:* ① (a JSON file).
 - **G2.2 Service classification (critical).** The description classifies the service with the EOSC
-  service classification; the SPII 2A taxonomy maps these classes onto the landscape. *Effort:* ①.
+  service classification; the SPII 2A taxonomy maps these classes onto the landscape. *What to do:* pick the EOSC service categories that fit your service (in the 2B form).
+  *Effort:* ①.
 - **G2.3 Place on the landscape (important).** The description says which research object types the tool
-  serves and which research activities it supports, with the ids of the 2A taxonomy. *Effort:* ①.
+  serves and which research activities it supports, with the ids of the 2A taxonomy. *What to do:* pick the research object types and the research activities (2A taxonomy) your service supports (in the 2B form).
+  *Effort:* ①.
 - **G2.4 Machine interfaces (important).** Until the EOSC profile has fields for interfaces, the
-  description links the API catalogue (G1.1), the data contracts (G3) and any MCP server (G4). *Effort:* ①.
+  description links the API catalogue (G1.1), the data contracts (G3) and any MCP server (G4). *What to do:* add the links to your API catalogue, your data contracts and your MCP server to the description (in the 2B form).
+  *Effort:* ①.
 - **G2.5 Registration (important).** The tool is registered in the catalogue of an EOSC Node (for the
   Netherlands: to be decided), from which the EOSC EU Node harvests it.
+  *What to do:* submit the description to the catalogue of an EOSC Node; while the Dutch catalogue is being decided, add it to the SPII 2B catalogue.
 - **G2.6 DCAT for services, CodeMeta for software (important).** Each endpoint in the API catalogue is
   also described as a [`dcat:DataService`](https://www.w3.org/TR/vocab-dcat-3/#Class:Data_Service)
   (DCAT 3), with its endpoint URL, its endpoint description (the OpenAPI document) and the datasets it
@@ -526,16 +612,18 @@ the catalogues of the EOSC Nodes and placed on the SPII landscape.
   service description itself, the hackathon mapping from the EOSC service profile to DCAT and JSON-LD
   is a starting point ([Povey, 2026](https://www.marcus-povey.co.uk/2026/07/13/eosc-node-dcat-service-catalogue-implementation-guide/);
   a proof of concept, not canonical). The software behind the tool is described with CodeMeta, as F3
-  and TF-2026 (§2.2.3) recommend, so that its version and licence are known. *Effort:* ①.
+  and TF-2026 (§2.2.3) recommend, so that its version and licence are known. *What to do:* describe each endpoint as a `dcat:DataService` in JSON-LD (`dcat:endpointURL`, `dcat:endpointDescription` pointing to your OpenAPI file, `dcat:servesDataset`), and put a `codemeta.json` in the source repository of the software behind the service.
+  *Effort:* ①.
 
 *Open questions.* Where do the SPII fields go in the EOSC profile: as tags, alternative identifiers or a
 proposed extension? Which Dutch catalogue registers the services?
 
 ### G3. Open data contracts
 
-**Aim.** Every exchange between two tools is written down as a promise by the tool that delivers: which
-research objects, in which format and schema, at which endpoint, with which access, under which licence,
-how fresh and complete, and how you can check it. Because it is a contract, the way the information is
+**Aim.** Every exchange between two tools is written down as a promise by the tool that delivers. The
+contract is about the **research object** that is handed over: which research objects, described with
+which FAIR metadata (Part B), in which format and schema, at which endpoint, with which access, under
+which licence, how fresh and complete, and how you can check it. Because it is a contract, the way the information is
 delivered does not change without notice. This follows the data-mesh approach of the DURF project and
 the ORI data engineers at SURF. TF-2026 sees the same need at EOSC level: "contracts and shared
 governance of federated semantic services to keep the services provided by nodes comparable and
@@ -543,23 +631,130 @@ testable" (§3.1).
 
 - **G3.1 A contract per exchange (critical).** For every exchange a tool offers, it publishes a data
   contract in the [Open Data Contract Standard](https://github.com/bitol-io/open-data-contract-standard)
-  (ODCS v3.2.0) and links it from its API catalogue (G1.4). *Check:* the contract parses and validates.
+  (ODCS v3.2.0) and links it from its API catalogue (G1.4). *What to do:* for every exchange you offer, write a data contract as a YAML file in ODCS v3.2.0, publish it, and link it from your API catalogue (G1.4). Start from the example under G3.2.
+  *Check:* the contract parses and validates.
   *Effort:* ① (a YAML file).
-- **G3.2 Contents (critical).** The contract states at least: the research object type (2A id); the
-  interaction type (PRISM); the research activities before and after (2A ids); the format and schema,
-  preferably those of F3; the endpoint, preferably one of the routes of A1; access and rights (IR2, IR3,
-  section 7); licence (IR2); quality, completeness and freshness; owner and contact; version and change
-  policy. In this way the FAIR recommendations of Part B are written into every exchange.
+- **G3.2 Contents: the research object, with at least its FAIR metadata (critical).** The contract
+  describes the research object it delivers. In its ODCS YAML file it states **at least the FAIR elements of
+  Part B** for that object, so that the FAIR recommendations are written into every exchange:
+
+  | Part B | What the contract states | Where in ODCS v3.2.0 |
+  |---|---|---|
+  | F1 | the persistent identifiers of the objects, people (ORCID) and organisations (ROR) | the identifier properties in `schema`, required |
+  | F2 | the minimal set: resource type, title, creator, creation date, date of open availability, version (publisher) | properties in `schema`, with `required: true` |
+  | F3 | the exchange format and metadata schema (JSON-LD; DCAT, CodeMeta, the OpenAIRE profile) | `schema` (`physicalType`, and `authoritativeDefinitions` to the schema) |
+  | A1 | the route: endpoint and protocol | `servers` |
+  | IR1 | the shared vocabularies (COAR resource types and access rights) | `authoritativeDefinitions` of the properties |
+  | IR2 | the access status and the licence of the objects, and the licence of the metadata | properties in `schema`; `description.usage` |
+  | IR3 | the conditions for access, as an ODRL policy | `description.limitations`, with a link to the policy |
+  | IR4 | provenance and versions | relation properties in `schema`; the contract's own `version` |
+
+  In addition, the contract states: the research object type (2A id); the interaction type (PRISM); the
+  research activities before and after (2A ids); quality, completeness and freshness; owner and contact;
+  version and change policy. ODCS has no fields of its own for these SPII terms; until SPII names them,
+  they go in `customProperties` (see the open questions).
+
+  <details><summary>An example, for the metadata of the datasets in a repository (it validates against the
+  JSON Schema of ODCS v3.2.0)</summary>
+
+  ```yaml
+  apiVersion: v3.2.0
+  kind: DataContract
+  id: https://repository.example.org/contracts/dataset-metadata
+  name: Dataset metadata as DCAT in JSON-LD
+  version: 1.0.0
+  status: active
+  description:
+    purpose: The metadata of every dataset in the repository, for catalogues and for the next tool in the researcher's journey.
+    usage: "Metadata licence: CC0 1.0. Each record states the access status and the licence of its dataset."
+    limitations: Restricted datasets link an ODRL policy with the conditions for access.
+  servers:
+    - server: production
+      type: api
+      location: https://repository.example.org/api/datasets
+  schema:
+    - name: dataset
+      logicalType: object
+      physicalType: JSON-LD record
+      description: One dataset, as a dcat:Dataset.
+      authoritativeDefinitions:
+        - type: implementation
+          url: https://www.w3.org/TR/vocab-dcat-3/
+      properties:
+        - name: identifier
+          logicalType: string
+          required: true
+          description: "F1: the dataset's DOI, as https://doi.org/…"
+        - name: type
+          logicalType: string
+          required: true
+          description: "F2, IR1: the resource type, a COAR Resource Types IRI"
+          authoritativeDefinitions:
+            - type: taxonomy
+              url: https://vocabularies.coar-repositories.org/resource_types/
+        - name: title
+          logicalType: string
+          required: true
+          description: "F2: the title"
+        - name: creator
+          logicalType: array
+          required: true
+          description: "F1, F2: the creators, each with an ORCID IRI"
+          items:
+            logicalType: string
+        - name: created
+          logicalType: date
+          required: true
+          description: "F2: the creation date"
+        - name: available
+          logicalType: date
+          required: true
+          description: "F2: the date of open availability"
+        - name: version
+          logicalType: string
+          required: true
+          description: "F2, IR4: the version"
+        - name: accessRights
+          logicalType: string
+          required: true
+          description: "IR2: the access status, a COAR Access Rights IRI"
+          authoritativeDefinitions:
+            - type: taxonomy
+              url: https://vocabularies.coar-repositories.org/access_rights/
+        - name: license
+          logicalType: string
+          required: true
+          description: "IR2: the licence, an SPDX or Creative Commons IRI"
+        - name: isNewVersionOf
+          logicalType: string
+          description: "IR4: the PID of the previous version"
+  customProperties:
+    - property: researchObjectType
+      value: dataset
+    - property: interactionType
+      value: metadata exchange
+  support:
+    - channel: email
+      url: mailto:support@repository.example.org
+  ```
+
+  </details>
+
+  *What to do:* describe in the contract the research object you deliver, with at least the FAIR elements of Part B (the table above), and add the interaction type, the research activities, quality, owner and change policy.
+
 - **G3.3 Consumer first (important).** A contract is designed with the tools that consume it.
+  *What to do:* before you publish a contract, go through it with at least one tool that will use it.
 - **G3.4 Testable (important).** A contract can be tested automatically, for example with the Data
   Contract CLI, which DURF uses. Where the schema is an RDF application profile, the contract links its
   [SHACL](https://www.w3.org/TR/shacl/) or [LinkML](https://linkml.io/) shapes, so that every record can be validated against
-  the profile (TF-2026 §2.2.5). *Check:* run the contract's tests; validate sample records against the
+  the profile (TF-2026 §2.2.5). *What to do:* test the contract in your build pipeline with the Data Contract CLI (`datacontract test`); if your schema is an RDF application profile, link its SHACL shapes.
+  *Check:* run the contract's tests; validate sample records against the
   shapes. *Effort:* ④ (once, in a pipeline).
 - **G3.5 Community standards inside (important).** Where a community standard exists, the contract
   points to it: OpenAPI for the endpoint and its schema; ODRL for conditions that go beyond a licence (IR3);
   the RDA DMP Common Standard for machine-actionable DMPs; RO-Crate for packaging; DataCite relation types
   for links between research objects.
+  *What to do:* point from the contract to the standards you already use (your OpenAPI file, ODRL policy, RO-Crate profile) instead of describing them again.
 - **G3.6 Hand-overs as notifications (important).** Not every exchange is a table of data. When the
   hand-over is a request or an announcement between two services ("review this preprint", "this dataset
   is now archived"), the contract follows the patterns of
@@ -571,6 +766,7 @@ testable" (§3.1).
   and to the service result rather than carrying their metadata; the receiver fetches them by following
   the links (G1.3). The contract names the pattern, the profile and the inbox (G1.5); where the receiver
   then fetches data, ODCS describes that data.
+  *What to do:* for requests and announcements between services, implement COAR Notify (or another Event Notifications profile), and name the pattern, the profile and the inbox in the contract.
   *Check:* the inbox and its profile are found, and the contract names a pattern. *Effort:* ④.
 
 - **G3.7 Mappings where schemas differ (important).** When the two sides of an exchange use different
@@ -579,7 +775,8 @@ testable" (§3.1).
   crosswalks that transform records are described with the
   [FAIR mappings metadata model](https://mapping-commons.github.io/fair-mappings-schema/). Mappings and
   the elements they map have unique, persistent identifiers, and are published in a mapping registry once
-  the EOSC Federation offers one (TF-2026 §2.3). *Check:* the mapping file parses and every mapped element
+  the EOSC Federation offers one (TF-2026 §2.3). *What to do:* if your schema differs from your partner's, publish the mapping as an SSSOM file and link it from the contract.
+  *Check:* the mapping file parses and every mapped element
   is an IRI. *Effort:* ① (a TSV file with a YAML header).
 
 *ActivityPub.* Event Notifications use the vocabulary of [ActivityPub](https://www.w3.org/TR/activitypub/)
@@ -605,7 +802,8 @@ service. A tool can offer an MCP server as code (a package an agent runs locally
 (a remote endpoint). The MCP Registry lists servers with a `server.json` description.
 
 - **G4.1 An MCP server (useful).** A tool offers an MCP server for the interfaces of its data contracts,
-  as code or as a running service. *Effort:* ④.
+  as code or as a running service. *What to do:* offer an MCP server for the data your contracts describe, as a package agents run themselves or as a remote endpoint; start read-only, with public data.
+  *Effort:* ④.
 - **G4.2 Point to it (useful).** The tool lists its MCP server in its API catalogue (G1.1), with its
   `server.json` as the machine-readable description, and in its service description (G2.4); a landing page
   may point to it with Signposting. An agent that lands on the tool then finds the entrance meant for it.
@@ -618,14 +816,17 @@ service. A tool can offer an MCP server as code (a package an agent runs locally
   other: MCP lets an agent use a tool's functions and data, A2A lets agents hand tasks to each other. ARD comes from an industry working
   group and its address is not registered with IANA (December 2026), so the API catalogue stays the
   required route and ARD is an addition.
+  *What to do:* list the MCP server and its `server.json` in your API catalogue and your service description; you may also publish `/.well-known/ard.json`.
   *Check:* the catalogue, and `ard.json` where present, link an MCP server description that parses.
   *Effort:* ① for the pointers.
 - **G4.3 Contracts behind the tools (useful).** Each MCP tool refers to the data contract (G3) of the
   exchange it performs, so an agent knows what it gets, in which schema, under which licence and access.
+  *What to do:* link, in the description of each MCP tool, the data contract of the exchange it performs.
 - **G4.4 Access and limits (useful).** Remote MCP servers use OAuth 2.1 for authorisation and publish
   their protected resource metadata at `/.well-known/oauth-protected-resource` (RFC 9728), as the MCP
   specification asks, so that an agent finds where to sign in (section 7). The infrastructure can ask
-  agents to sign in and set limits, instead of being scraped. *Check:* fetch the metadata. *Effort:* ③–④.
+  agents to sign in and set limits, instead of being scraped. *What to do:* for a remote MCP server that needs sign-in, use OAuth 2.1, publish `/.well-known/oauth-protected-resource`, and set limits per agent.
+  *Check:* fetch the metadata. *Effort:* ③–④.
 - **G4.5 Terms for AI use (useful).** A tool says in machine-readable form what AI systems may do with its
   content, with [Really Simple Licensing](https://rslstandard.org/rsl) (RSL 1.0): a `license.xml` file
   that permits or prohibits uses such as `ai-train` (training), `ai-input` (use in answers, for example
@@ -633,17 +834,20 @@ service. A tool can offer an MCP server as code (a package an agent runs locally
   It points to the file with a `License:` line in `robots.txt`, or with a `<link rel="license"
   type="application/rsl+xml">` in its pages. RSL does not replace the licence of the content (IR2); it
   states it in a form AI crawlers read.
+  *What to do:* write a `license.xml` (RSL 1.0) that says which AI uses you allow, referring to the licence of your content, and add a `License:` line with its address to `robots.txt`.
   *Check:* read `robots.txt` and parse the file it points to. *Effort:* ① (a file and a line in
   `robots.txt`), or ② for the link.
 - **G4.6 Datasets ready for AI (useful).** Datasets meant for machine learning carry a
   [Croissant](https://docs.mlcommons.org/croissant/docs/croissant-spec.html) description in JSON-LD
   (MLCommons, version 1.0): their files, record sets, fields and how they relate, so that AI
-  tools read them the same way (TF-2026 §2.1.2, §3.2). *Check:* the landing page or the RO-Crate contains
+  tools read them the same way (TF-2026 §2.1.2, §3.2). *What to do:* for datasets meant for machine learning, add a Croissant description in JSON-LD (files, record sets, fields) to the landing page or the RO-Crate.
+  *Check:* the landing page or the RO-Crate contains
   a Croissant description that parses. *Effort:* ① or ②.
 - **G4.7 Traceable agent work (useful).** When an agent makes a hand-over or produces metadata, a mapping
   or an annotation, the result records which tool or model made it, from which inputs, in which version,
   and whether a person reviewed it, for example with PROV-O, as TF-2026 proposes for outputs made with AI
-  assistance (§3.2). *Effort:* ④.
+  assistance (§3.2). *What to do:* when agents make hand-overs or produce metadata in your service, record which tool or model did it, its version, its inputs and whether a person reviewed it (PROV-O).
+  *Effort:* ④.
 
 *Open questions.* There is no settled standard yet for finding an MCP server from a website: the API
 catalogue, ARD and proposals within MCP itself overlap. Which does 3B check, and which link relation does
@@ -776,6 +980,13 @@ and an automatic check.
 
 ## 12. The making of these guidelines
 
+- **Draft 0.4** (15 December 2026) follows the working document after its second review round (15 December
+  2026): bulk metadata exchange as Parquet in scope (section 1.4, A1), the OpenAIRE Guidelines for
+  publications taken over (F3), SKG-IF and Crossref named (F3), and A1 built on the CDIF basis. After the
+  feedback of Jason Maassen and Maurits van der Graaf on the same day, it makes Part B about the research
+  objects and Part C about the service, each with its GORC elements; adds *What to do* to every
+  recommendation; and states that a data contract is about the research object, with at least the FAIR
+  elements of Part B in its ODCS file (G3.2).
 - **Part B.** A first version was composed in a workshop on 4 November 2026 with Jason Maassen, Walter
   Baccinelli, Vedran Kasalica, Jasper Bedaux, Carlos Martinez, Rory Macneil and Maurits van der Graaf, and
   reviewed by Alex Brandsen, Rory Macneil, Jason Maassen, Walter Baccinelli and Jasper Bedaux, among others.
@@ -794,7 +1005,7 @@ and an automatic check.
   with TF-2026 (section 1.6), with G2.6, G3.4, G3.7, G4.6 and G4.7 as its consequences.
 - **AI assistance.** In line with TF-2026's proposal for a minimal disclosure (§3.2): the text was drafted
   with Claude (Anthropic) from the sources named in each section; the sources and links were checked by
-  fetching them; the working group has not yet reviewed draft 0.3.
+  fetching them; the working group has not yet reviewed drafts 0.3 and 0.4.
 
 ## 13. Open questions for the working group
 
