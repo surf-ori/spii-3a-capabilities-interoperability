@@ -61,6 +61,7 @@
     body.map-open .lm-zoom{bottom:64px;}
   }
   @media print{ .map-card,.map-fab{display:none !important;} }
+  .gorc-tiles { max-width: 22rem; margin: .5rem 0 1rem; }
 </style>
 </head>
 <body>
@@ -83,6 +84,12 @@
   var doc = document.getElementById("doc");
   fetch("draft.md").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (md) {
     doc.innerHTML = window.marked ? marked.parse(md) : "<pre style=\"white-space:pre-wrap\">" + md.replace(/[&<]/g, function (c) { return c === "&" ? "&amp;" : "&lt;"; }) + "</pre>";
+    // Part B and Part C open with their GORC elements lit in the honeycomb of the design system (gone without it)
+    doc.querySelectorAll(".gorc-tiles").forEach(function (el) {
+      if (!window.SPII || !SPII.gorcHoneycomb) { el.remove(); return; }
+      var ids = function (k) { return (el.getAttribute(k) || "").split(" ").filter(Boolean); };
+      el.innerHTML = SPII.gorcHoneycomb({ lit: ids("data-lit"), half: ids("data-half"), label: el.getAttribute("data-label") || "" });
+    });
     var model = window.SPIILinkMap ? SPIILinkMap.enhance(doc) : null;
     if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView({ behavior: "instant", block: "start" }); }
     if (model) setupMap(model);
