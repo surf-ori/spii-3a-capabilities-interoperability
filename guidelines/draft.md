@@ -740,7 +740,7 @@ testable" (§3.1).
 
   </details>
 
-  *What to do:* describe in the contract the research object you deliver, with at least the FAIR elements of Part B (the table above), and add the interaction type, the research activities, quality, owner and change policy.
+  *What to do:* describe in the contract the research object you deliver, with at least the FAIR elements of Part B (F1–F3, A1, IR1–IR4: see the table in G3.2), and add the interaction type, the research activities, quality, owner and change policy.
 
 - **G3.3 Consumer first (important).** A contract is designed with the tools that consume it.
   *What to do:* before you publish a contract, go through it with at least one tool that will use it.
