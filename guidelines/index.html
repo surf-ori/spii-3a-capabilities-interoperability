@@ -62,6 +62,14 @@
   }
   @media print{ .map-card,.map-fab{display:none !important;} }
   .gorc-tiles { max-width: 22rem; margin: .5rem 0 1rem; }
+  .glance { border: 1px solid var(--border, #d9d4c3); border-radius: 8px; padding: 10px 16px; margin: 0 0 28px; background: var(--surface, #fff); }
+  .glance summary { cursor: pointer; font-size: 16px; }
+  .glance-note { font-size: 14px; color: var(--text-muted, #4d5850); }
+  .glance-list { list-style: none; padding: 0; margin: 0; }
+  .glance-list li { padding: 8px 0; border-bottom: 1px solid var(--border, #d9d4c3); display: grid; gap: 2px; }
+  .glance-list li:last-child { border-bottom: none; }
+  .glance-list label { font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+  .glance-list span { font-size: 14px; padding-left: 24px; }
 </style>
 </head>
 <body>
@@ -91,9 +99,41 @@
       el.innerHTML = SPII.gorcHoneycomb({ lit: ids("data-lit"), half: ids("data-half"), label: el.getAttribute("data-label") || "" });
     });
     var model = window.SPIILinkMap ? SPIILinkMap.enhance(doc) : null;
+    glance();
     if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView({ behavior: "instant", block: "start" }); }
     if (model) setupMap(model);
   }).catch(function () { doc.innerHTML = '<p>Could not load the draft. Read <a href="draft.md">draft.md</a> directly.</p>'; });
+
+  // At a glance: the "What to do" of every recommendation as one checklist, before Part A (ticks stay in this browser)
+  function glance() {
+    var rows = [];
+    doc.querySelectorAll("li strong, li em").forEach(function (m) {
+      if (!/^What to do:?$/.test(m.textContent.trim())) return;
+      var li = m.closest("li"), text = li.textContent.replace(/\s+/g, " "), todo = "", id = "", label = "";
+      var after = text.split(/What to do:?/)[1] || "";
+      todo = after.split(/\s(?:Check|Effort|Sources):\s/)[0].trim();
+      var first = li.querySelector("strong");
+      if (first && first !== m && /^G\d\.\d/.test(first.textContent)) { // Part C: the recommendation is the item itself
+        label = first.textContent.replace(/\.\s*$/, ""); id = li.id || first.textContent.match(/^(G\d)\.(\d)/).slice(1).join("-").toLowerCase();
+      } else { // Part B: the heading above the list
+        var h = li.parentElement; while (h && h.tagName !== "H3") h = h.previousElementSibling; if (!h) return;
+        label = h.textContent; id = h.id;
+        if (!/^(F|A|IR)\d\./.test(label)) return; // a note under another heading, not a recommendation
+      }
+      if (todo) rows.push({ id: id, label: label, todo: todo, key: label.split(/[ .]/)[0] });
+    });
+    var partA = Array.prototype.filter.call(doc.querySelectorAll("h1"), function (h) { return /^Part A/.test(h.textContent); })[0];
+    if (!rows.length || !partA) return;
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var box = document.createElement("details"); box.className = "glance"; box.id = "at-a-glance";
+    box.innerHTML = '<summary><b>At a glance:</b> what to do, per recommendation (' + rows.length + ')</summary>' +
+      '<p class="glance-note">The <i>What to do</i> of every recommendation in Parts B and C, as one checklist. Tick what your infrastructure already does: the ticks stay in this browser. To assess it, use the <a href="https://surf-ori.github.io/spii-3b-toolbox-shared-tools/">Interoperability Assessment Tool (3B)</a>.</p>' +
+      '<ul class="glance-list">' + rows.map(function (r) {
+        return '<li><label><input type="checkbox" data-glance="' + esc(r.key) + '"' + (store("spii-3a.glance." + r.key) === "1" ? " checked" : "") + '> <a href="#' + esc(r.id) + '">' + esc(r.label) + '</a></label><span>' + esc(r.todo) + '</span></li>';
+      }).join("") + '</ul>';
+    partA.parentNode.insertBefore(box, partA);
+    box.addEventListener("change", function (e) { var c = e.target.closest("[data-glance]"); if (c) store("spii-3a.glance." + c.dataset.glance, c.checked ? "1" : "0"); });
+  }
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
