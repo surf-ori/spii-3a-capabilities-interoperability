@@ -70,6 +70,8 @@
   .glance-list li:last-child { border-bottom: none; }
   .glance-list label { font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
   .glance-list span { font-size: 14px; padding-left: 24px; }
+  /* long addresses and code blocks stay within the page on a phone */
+  #doc{overflow-wrap:anywhere;} #doc pre{overflow-x:auto; max-width:100%;} #doc table{display:block; overflow-x:auto;}
 </style>
 </head>
 <body>
@@ -101,6 +103,8 @@
     });
     var model = window.SPIILinkMap ? SPIILinkMap.enhance(doc) : null;
     glance();
+    // Contents (design system): the parts, sections and recommendations, as in the other SPII tools
+    if (window.SPII && SPII.toc) SPII.toc({ root: doc, levels: "h1,h2,h3", filter: function (h) { return !(h.tagName === "H1" && /^SPII Practical Interoperability Guidelines/.test(h.textContent)); } });
     if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView({ behavior: "instant", block: "start" }); }
     if (model) setupMap(model);
   }).catch(function () { doc.innerHTML = '<p>Could not load the draft. Read <a href="draft.md">draft.md</a> directly.</p>'; });
