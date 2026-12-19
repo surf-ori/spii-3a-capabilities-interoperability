@@ -1,6 +1,6 @@
 # SPII Practical Interoperability Guidelines
 
-**Deliverable 3A of SPII · Draft 0.4 · 15 December 2026**
+**Deliverable 3A of SPII · Draft 0.5 · 19 December 2026**
 
 > **Status: draft for discussion.** Nothing here is agreed yet. This draft brings together two
 > pieces of work:
@@ -156,15 +156,15 @@ interoperability team, or is added to Part C in this draft.
 | 2.1.1 | critical | Data as RDF, or machine-readable descriptions of the structure and meaning of non-RDF data (for example [CSVW](https://csvw.org/) or JSON-LD for tables) | Proposal: data-level semantics are outside Part B (section 1.4); for the team to decide |
 | 2.1.2 | useful | Machine-readable dataset descriptions for machine learning, such as [Croissant](https://docs.mlcommons.org/croissant/docs/croissant-spec.html) | Added: G4.6 |
 | 2.1.3 | critical | Machine-readable metadata for every dataset | Covered: F1–F3, IR1–IR4 |
-| 2.1.4 | important | Mappings between data structures, values and vocabularies | Added: G3.7 |
-| 2.1.5 | important | Semantic bundles: data with schema, vocabulary links, mappings, provenance and catalogue metadata, for example as RO-Crate | Partly: F3 (RO-Crate), G3.5 |
+| 2.1.4 | important | Mappings between data structures, values and vocabularies | Added: G3.3 |
+| 2.1.5 | important | Semantic bundles: data with schema, vocabulary links, mappings, provenance and catalogue metadata, for example as RO-Crate | Partly: F3 (RO-Crate), G3.2 |
 | 2.2.1 | critical | The latest DCAT as baseline for datasets, catalogues and data services, reusing application profiles (DCAT-AP and others); for DataCite or schema.org, a mapping to DCAT | Partly: F3 (DCAT for data; for publications the OpenAIRE profile of DataCite that the EOSC EU Node requires), G2.6 (data services, now important); proposal: a DCAT mapping for DataCite and schema.org records |
 | 2.2.2 | critical | Vocabularies and identifier schemes as IRIs: SPDX, ROR, ORCID, RAiD, PIDINST; community SKOS vocabularies; CDIF universals | Covered: F1, IR1, IR2, IR4; universals not yet |
 | 2.2.3 | important | CodeMeta for software, MOD for semantic artefacts, SKG-IF for exchange between knowledge graphs | Partly: F3 (CodeMeta), G2.6; proposal: SKG-IF; MOD for the SPII vocabularies (section 11) |
-| 2.2.5 | useful | SHACL or [LinkML](https://linkml.io/) shapes alongside an application profile, for automatic validation | Added: G3.4, section 9 |
-| 2.3.1 | critical | Unique, persistent identifiers for mapping specifications, semantic artefacts and their elements | Added: G3.7; for the SPII vocabularies, section 11 |
-| 2.3.2 | important | SSSOM for simple mappings, with the FAIR mappings metadata model | Added: G3.7 |
-| 2.3.4 | important | Mappings published in a mapping registry | Added: G3.7, once the Federation offers a registry |
+| 2.2.5 | useful | SHACL or [LinkML](https://linkml.io/) shapes alongside an application profile, for automatic validation | Added: G3.3, section 9 |
+| 2.3.1 | critical | Unique, persistent identifiers for mapping specifications, semantic artefacts and their elements | Added: G3.3; for the SPII vocabularies, section 11 |
+| 2.3.2 | important | SSSOM for simple mappings, with the FAIR mappings metadata model | Added: G3.3 |
+| 2.3.4 | important | Mappings published in a mapping registry | Added: G3.3, once the Federation offers a registry |
 | 2.4.1 | critical | Semantic artefacts that a node produces or uses are managed through a Semantic Artefact Catalogue (SAC) | Proposal: for vocabularies made in the Netherlands, including those of SPII (section 11) |
 | 2.4.2 | critical | A SAC uses RDF standards, persistent identifiers and a public SPARQL endpoint | Applies to infrastructures that run a vocabulary service |
 | 2.4.3 | critical | A SAC offers a standard API (at least Dublin Core; preferably MOD-API) | As 2.4.2 |
@@ -525,7 +525,7 @@ in the API catalogue (G1.2, G1.4).
   the network visible. *What to do:* for each data contract you offer or use, add a link in your API catalogue to the contract (G3.1) and to the API catalogue of the tool at the other end.
   *Check:* follow the links to the partners' catalogues. *Effort:* ①.
 - **G1.5 An inbox for notifications (important).** A tool that takes part in hand-overs by notification
-  (G3.6) has a [Linked Data Notifications](https://www.w3.org/TR/ldn/) (LDN) inbox, and makes it
+  (G3.4) has a [Linked Data Notifications](https://www.w3.org/TR/ldn/) (LDN) inbox, and makes it
   discoverable as [Event Notifications in Value-Adding Networks](https://www.eventnotifications.net)
   describes (§7.1): a link with relation `http://www.w3.org/ns/ldp#inbox` on its home page or landing pages,
   as a `<link>` element, an HTTP `Link` header or in their RDF description. A link with relation
@@ -627,51 +627,77 @@ which licence, how fresh and complete, and how you can check it. Because it is a
 delivered does not change without notice. This follows the data-mesh approach of the DURF project and
 the ORI data engineers at SURF. TF-2026 sees the same need at EOSC level: "contracts and shared
 governance of federated semantic services to keep the services provided by nodes comparable and
-testable" (§3.1).
+testable" (§3.1). A contract is written with the tools that consume it: publish it with `status: draft`,
+go through it with at least one of them, and then set it to `active`.
+
+**How a contract is built.** The [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/)
+(ODCS v3.2.0) builds a contract section by section. Most of what goes into it, you have already worked
+out: in the description of your service (G2; the Describe step of the SPII tools), in its alignment with
+the principles (deliverable 1A: POSI with the SPII principles), and in the FAIR recommendations for its
+research objects (Part B). The contract brings these together for one exchange, in a form that a machine
+can check.
 
 - **G3.1 A contract per exchange (critical).** For every exchange a tool offers, it publishes a data
   contract in the [Open Data Contract Standard](https://github.com/bitol-io/open-data-contract-standard)
-  (ODCS v3.2.0) and links it from its API catalogue (G1.4). *What to do:* for every exchange you offer, write a data contract as a YAML file in ODCS v3.2.0, publish it, and link it from your API catalogue (G1.4). Start from the example under G3.2.
-  *Check:* the contract parses and validates.
+  (ODCS v3.2.0) and links it from its API catalogue (G1.4). *What to do:* for every exchange you offer, write a data contract as a YAML file in ODCS v3.2.0, publish it, and link it from your API catalogue (G1.4). Start from the example under G3.2, or from the first contract that the Describe step of the SPII tools makes for you.
+  *Check:* the contract parses and validates against the JSON Schema of ODCS v3.2.0.
   *Effort:* ① (a YAML file).
-- **G3.2 Contents: the research object, with at least its FAIR metadata (critical).** The contract
-  describes the research object it delivers. In its ODCS YAML file it states **at least the FAIR elements of
-  Part B** for that object, so that the FAIR recommendations are written into every exchange:
+- **G3.2 Contents: the sections of ODCS (critical).** The contract fills in the core sections of ODCS
+  and, where it can, the recommended ones. For a research object, each section states the following, and
+  reuses what you described before:
 
-  | Part B | What the contract states | Where in ODCS v3.2.0 |
-  |---|---|---|
-  | F1 | the persistent identifiers of the objects, people (ORCID) and organisations (ROR) | the identifier properties in `schema`, required |
-  | F2 | the minimal set: resource type, title, creator, creation date, date of open availability, version (publisher) | properties in `schema`, with `required: true` |
-  | F3 | the exchange format and metadata schema (JSON-LD; DCAT, CodeMeta, the OpenAIRE profile) | `schema` (`physicalType`, and `authoritativeDefinitions` to the schema) |
-  | A1 | the route: endpoint and protocol | `servers` |
-  | IR1 | the shared vocabularies (COAR resource types and access rights) | `authoritativeDefinitions` of the properties |
-  | IR2 | the access status and the licence of the objects, and the licence of the metadata | properties in `schema`; `description.usage` |
-  | IR3 | the conditions for access, as an ODRL policy | `description.limitations`, with a link to the policy |
-  | IR4 | provenance and versions | relation properties in `schema`; the contract's own `version` |
+  | ODCS section | Level | What the contract states | Reuses |
+  |---|---|---|---|
+  | [Fundamentals](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/fundamentals/) | core | `id`, `name`, `version`, `status` (draft, active, deprecated, retired), `domain`, `dataProduct`, `description.purpose` | Describe: the name, description, web page and provider. Principles: *Living will* and *Transparent operations* (a versioned contract and its change policy) |
+  | Terms of use (`description.usage`, `description.limitations`, part of Fundamentals) | core | the licence of the metadata and of the objects; the conditions for access, with a link to the ODRL policy | Part B: IR2, IR3. Describe: the terms of use, access policy and privacy policy |
+  | [Schema](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/schema/) | core | the community metadata schema, with the FAIR fields as properties and their allowed values (below) | Part B: F1, F2, F3, IR1, IR2, IR4 |
+  | [Data quality](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/data-quality/) | recommended | rules a machine can run on every delivery, for example `nullValues` on the F2 fields and `invalidValues` with the `validValues` of a COAR vocabulary | Part B: F2, IR1; section 9 |
+  | [Team](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/team/) | core | `team.name`, and `members` with their role (owner, data steward) | Describe: the provider. Principles: *Stakeholder governed*, *Transparent governance* |
+  | [Support & communication channels](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/support-communication-channels/) | core | `support`: the `channel`, its `url`, the `tool` (email, ticket, ...) and its `scope` | Describe: the helpdesk e-mail, the security contact, the documentation |
+  | [Service-level agreement](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/service-level-agreement/) | recommended | `slaProperties`: `frequency` (how often new records come), `latency`, `generalAvailability`, `retention`, `endOfSupport`, `endOfLife` | Principles: *Available and preserved* (retention, end of life), *Living will* (end of support) |
+  | [Infrastructure & servers](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/infrastructure-servers/) | core | the endpoint URL and the exchange protocol, one server per route (below) | Part B: A1. Describe: the machine interfaces. G3.4: the inbox |
+  | [AI context](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/context/) | recommended | `context`: `instructions` on how to use the data, `verifiedStatements` (a question with its verified answer) and `constraints` that AI agents must respect | G4 (agent access), G4.5 (RSL terms); Part B: IR3. Principles: *Ensure open and secure data accessibility* |
+  | [Roles](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/roles/) | if applicable | the access roles and who approves them | Part B: IR3. Describe: the access policy |
+  | [Pricing](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/pricing/) | if applicable | the price, if any | Principles: *Revenue generated from services, not data* |
+  | [Custom properties](https://bitol-io.github.io/open-data-contract-standard/v3.2.0/custom-other-properties/) | core for SPII | `spiiResearchObjectType` (2A id), `spiiInteractionType` (PRISM), `spiiResearchActivities` (2A ids) | Describe: the stages of research (2A) |
 
-  In addition, the contract states: the research object type (2A id); the interaction type (PRISM); the
-  research activities before and after (2A ids); quality, completeness and freshness; owner and contact;
-  version and change policy. ODCS has no fields of its own for these SPII terms; until SPII names them,
-  they go in `customProperties` (see the open questions).
+  *The schema: the FAIR fields come back, with their values.* The community metadata schema of the
+  exchange (F3: DCAT, CodeMeta, the OpenAIRE profile, DataCite, RO-Crate) goes in `schema`: the object's
+  `physicalType` names the serialisation (JSON-LD, XML) and its `authoritativeDefinitions` link the schema.
+  The fields that Part B asks for come back here as its properties: the identifiers (F1), the minimal set
+  (F2, with `required: true`), the resource type and access status (IR1, IR2) and the relations (IR4).
+  For each, the contract states the values it allows, so that a machine can check them (G3.3): an
+  `enum` or a vocabulary in `authoritativeDefinitions` for a COAR term, a `logicalTypeOptions.pattern`
+  for a DOI or an ORCID, `relationships` for links between objects. Where a community standard exists, the
+  contract points to it instead of describing it again: OpenAPI for an endpoint, ODRL for conditions that
+  go beyond a licence (IR3), the RDA DMP Common Standard for machine-actionable DMPs, RO-Crate for
+  packaging, DataCite relation types for relations.
+
+  *The servers: the endpoint and the protocol.* Each route of A1 is a server, with its endpoint URL as
+  `location` and the environment (`production`, `test`). ODCS has server types for an `api` and for
+  databases and files, but none for OAI-PMH or SPARQL: use `type: custom` with the endpoint as
+  `location`, and name the protocol in `description` and as a custom property, for example
+  `protocol: oai-pmh`, with the `metadataPrefix` in the description.
 
   <details><summary>An example, for the metadata of the datasets in a repository (it validates against the
   JSON Schema of ODCS v3.2.0)</summary>
 
   ```yaml
+  # Fundamentals
   apiVersion: v3.2.0
   kind: DataContract
   id: https://repository.example.org/contracts/dataset-metadata
   name: Dataset metadata as DCAT in JSON-LD
   version: 1.0.0
   status: active
+  domain: research data
+  dataProduct: Dataset metadata of the repository
+  # Terms of use
   description:
     purpose: The metadata of every dataset in the repository, for catalogues and for the next tool in the researcher's journey.
     usage: "Metadata licence: CC0 1.0. Each record states the access status and the licence of its dataset."
     limitations: Restricted datasets link an ODRL policy with the conditions for access.
-  servers:
-    - server: production
-      type: api
-      location: https://repository.example.org/api/datasets
+  # Schema: the community metadata schema, with the FAIR fields and their allowed values
   schema:
     - name: dataset
       logicalType: object
@@ -684,7 +710,10 @@ testable" (§3.1).
         - name: identifier
           logicalType: string
           required: true
-          description: "F1: the dataset's DOI, as https://doi.org/…"
+          unique: true
+          description: "F1: the dataset's DOI, as https://doi.org/..."
+          logicalTypeOptions:
+            pattern: "^https://doi\\.org/10\\..+/.+$"
         - name: type
           logicalType: string
           required: true
@@ -702,6 +731,8 @@ testable" (§3.1).
           description: "F1, F2: the creators, each with an ORCID IRI"
           items:
             logicalType: string
+            logicalTypeOptions:
+              pattern: "^https://orcid\\.org/\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
         - name: created
           logicalType: date
           required: true
@@ -718,9 +749,15 @@ testable" (§3.1).
           logicalType: string
           required: true
           description: "IR2: the access status, a COAR Access Rights IRI"
-          authoritativeDefinitions:
-            - type: taxonomy
-              url: https://vocabularies.coar-repositories.org/access_rights/
+          enum:
+            - value: http://purl.org/coar/access_right/c_abf2
+              label: open access
+            - value: http://purl.org/coar/access_right/c_f1cf
+              label: embargoed access
+            - value: http://purl.org/coar/access_right/c_16ec
+              label: restricted access
+            - value: http://purl.org/coar/access_right/c_14cb
+              label: metadata only access
         - name: license
           logicalType: string
           required: true
@@ -728,34 +765,92 @@ testable" (§3.1).
         - name: isNewVersionOf
           logicalType: string
           description: "IR4: the PID of the previous version"
-  customProperties:
-    - property: researchObjectType
-      value: dataset
-    - property: interactionType
-      value: metadata exchange
+      # Data quality: rules a machine runs on every delivery
+      quality:
+        - id: no_empty_titles
+          metric: nullValues
+          mustBe: 0
+          description: "F2: every record has a title."
+  # Team
+  team:
+    name: Research data services of the repository
+    members:
+      - username: data-steward@repository.example.org
+        role: data steward
+  # Support & communication channels
   support:
-    - channel: email
+    - channel: helpdesk
+      tool: email
       url: mailto:support@repository.example.org
+  # Service-level agreement
+  slaProperties:
+    - property: frequency
+      value: 1
+      unit: d
+    - property: retention
+      value: 10
+      unit: y
+  # Infrastructure & servers: one server per route (A1), with the endpoint and the protocol
+  servers:
+    - server: api
+      type: api
+      environment: production
+      location: https://repository.example.org/api/datasets
+    - server: oai-pmh
+      type: custom
+      environment: production
+      location: https://repository.example.org/oai
+      description: OAI-PMH 2.0, with the metadataPrefix oai_datacite.
+      customProperties:
+        - property: protocol
+          value: oai-pmh
+        - property: metadataPrefix
+          value: oai_datacite
+  # AI context
+  context:
+    instructions: Use the access status before you offer a file; cite a dataset by its DOI.
+    verifiedStatements:
+      - id: open-only
+        question: Which datasets can be downloaded without conditions?
+        answer: Those whose accessRights is open access.
+    constraints:
+      - id: no-training-restricted
+        constraint: Do not use the files of restricted or embargoed datasets to train AI models.
+  # Custom properties: the SPII terms
+  customProperties:
+    - property: spiiResearchObjectType
+      value: dataset
+    - property: spiiInteractionType
+      value: metadata exchange
+    - property: spiiResearchActivities
+      value: [publish, share]
   ```
 
   </details>
 
-  *What to do:* describe in the contract the research object you deliver, with at least the FAIR elements of Part B (F1–F3, A1, IR1–IR4: see the table in G3.2), and add the interaction type, the research activities, quality, owner and change policy.
-
-- **G3.3 Consumer first (important).** A contract is designed with the tools that consume it.
-  *What to do:* before you publish a contract, go through it with at least one tool that will use it.
-- **G3.4 Testable (important).** A contract can be tested automatically, for example with the Data
-  Contract CLI, which DURF uses. Where the schema is an RDF application profile, the contract links its
-  [SHACL](https://www.w3.org/TR/shacl/) or [LinkML](https://linkml.io/) shapes, so that every record can be validated against
-  the profile (TF-2026 §2.2.5). *What to do:* test the contract in your build pipeline with the Data Contract CLI (`datacontract test`); if your schema is an RDF application profile, link its SHACL shapes.
-  *Check:* run the contract's tests; validate sample records against the
-  shapes. *Effort:* ④ (once, in a pipeline).
-- **G3.5 Community standards inside (important).** Where a community standard exists, the contract
-  points to it: OpenAPI for the endpoint and its schema; ODRL for conditions that go beyond a licence (IR3);
-  the RDA DMP Common Standard for machine-actionable DMPs; RO-Crate for packaging; DataCite relation types
-  for links between research objects.
-  *What to do:* point from the contract to the standards you already use (your OpenAPI file, ODRL policy, RO-Crate profile) instead of describing them again.
-- **G3.6 Hand-overs as notifications (important).** Not every exchange is a table of data. When the
+  *What to do:* fill in the core sections (Fundamentals with the terms of use, Schema, Team, Support,
+  Servers and the SPII custom properties), and where you can the recommended ones (Data quality, SLA, AI
+  context). Reuse what you described before: the table says where. *Check:* the core sections are present
+  (checked automatically). *Effort:* ① to ② (a YAML file, from what you already have).
+- **G3.3 Testable (important).** The values in the contract can be checked by a machine, so that every
+  delivery can be tested: the schema states the allowed values of the FAIR fields, and the quality rules
+  count what breaks them. A contract can be tested automatically, for example with the Data Contract CLI,
+  which DURF uses. Where the schema is an RDF application profile, the contract links its
+  [SHACL](https://www.w3.org/TR/shacl/) or [LinkML](https://linkml.io/) shapes, so that every record can
+  be validated against the profile (TF-2026 §2.2.5). Where the two sides of an exchange use different
+  schemas or vocabularies, the contract links the mapping between them. Simple correspondences are
+  published in [SSSOM](https://mapping-commons.github.io/sssom/), with SKOS mapping relations by default;
+  crosswalks that transform records are described with the
+  [FAIR mappings metadata model](https://mapping-commons.github.io/fair-mappings-schema/). Mappings and
+  the elements they map have unique, persistent identifiers, and are published in a mapping registry once
+  the EOSC Federation offers one (TF-2026 §2.3). *What to do:* specify the allowed values of the FAIR
+  fields in the schema, add quality rules, and test the contract in your build pipeline with the Data
+  Contract CLI (`datacontract test`); if your schema is an RDF application profile, link its SHACL shapes;
+  if your schema differs from your partner's, publish the mapping as an SSSOM file and link it from the
+  contract.
+  *Check:* run the contract's tests; validate sample records against the shapes; the mapping file parses
+  and every mapped element is an IRI. *Effort:* ④ (once, in a pipeline).
+- **G3.4 Hand-overs as notifications (important).** Not every exchange is a table of data. When the
   hand-over is a request or an announcement between two services ("review this preprint", "this dataset
   is now archived"), the contract follows the patterns of
   [Event Notifications in Value-Adding Networks](https://www.eventnotifications.net): Linked Data
@@ -764,20 +859,10 @@ testable" (§3.1).
   with *Accept* or *Reject*; *Undo*). For repositories and review services, [COAR Notify](https://coar-notify.net)
   is the community profile that implements these patterns. A notification links to the research object
   and to the service result rather than carrying their metadata; the receiver fetches them by following
-  the links (G1.3). The contract names the pattern, the profile and the inbox (G1.5); where the receiver
-  then fetches data, ODCS describes that data.
+  the links (G1.3). The contract names the pattern, the profile and the inbox (G1.5): the inbox is one of
+  its servers; where the receiver then fetches data, ODCS describes that data.
   *What to do:* for requests and announcements between services, implement COAR Notify (or another Event Notifications profile), and name the pattern, the profile and the inbox in the contract.
   *Check:* the inbox and its profile are found, and the contract names a pattern. *Effort:* ④.
-
-- **G3.7 Mappings where schemas differ (important).** When the two sides of an exchange use different
-  schemas or vocabularies, the contract links the mapping between them. Simple correspondences are
-  published in [SSSOM](https://mapping-commons.github.io/sssom/), with SKOS mapping relations by default;
-  crosswalks that transform records are described with the
-  [FAIR mappings metadata model](https://mapping-commons.github.io/fair-mappings-schema/). Mappings and
-  the elements they map have unique, persistent identifiers, and are published in a mapping registry once
-  the EOSC Federation offers one (TF-2026 §2.3). *What to do:* if your schema differs from your partner's, publish the mapping as an SSSOM file and link it from the contract.
-  *Check:* the mapping file parses and every mapped element
-  is an IRI. *Effort:* ① (a TSV file with a YAML header).
 
 *ActivityPub.* Event Notifications use the vocabulary of [ActivityPub](https://www.w3.org/TR/activitypub/)
 (Activity Streams 2.0), but for a different purpose: ActivityPub notifications are about what people do,
@@ -786,7 +871,7 @@ Event Notifications are about research objects and the services performed on the
 the Fediverse; the guidelines do not require it.
 
 *Open questions.* Event Notifications has not yet written its section on describing an LDN target, the
-service that receives notifications (§10). A data contract per inbox, as in G3.6, could fill that gap: does
+service that receives notifications (§10). A data contract per inbox, as in G3.4, could fill that gap: does
 SPII propose it to the editors? Which custom properties does SPII define in ODCS, and under which names?
 
 ### G4. Agent access (AI readiness)
@@ -914,12 +999,12 @@ landing pages, the Interoperability Assessment Tool (3B) is meant to run these s
 | 2 | The service description it links | G1.2, G2 | Valid against the EOSC profile; 2A ids present |
 | 3 | The data contracts it links | G1.4, G3 | ODCS parses and validates; the fields of G3.2 present |
 | 4 | A landing page | G1.3, F1–F3, IR2 | Signposting links; metadata in a recommended schema; licence |
-| 5 | The inbox link and its profile | G1.5, G3.6 | LDN inbox found; Event Notifications profile named |
+| 5 | The inbox link and its profile | G1.5, G3.4 | LDN inbox found; Event Notifications profile named |
 | 6 | Registered well-known addresses | G1.7, section 7 | ResourceSync, VoID, sign-in configuration, security contact: present or not |
 | 7 | MCP server description, `ard.json`, `agent-card.json` | G4.2, G4.4 | Found and parsed; protected resource metadata |
 | 8 | `robots.txt` and the RSL file it names | G4.5 | `License:` line found; RSL parses |
 | 9 | For an EOSC Node: its discovery file | G1.7 | Found, valid, declared endpoints answer |
-| 10 | Sample metadata records, against the SHACL shapes of their profile | F3, G3.4 | Conforms, or which constraints fail |
+| 10 | Sample metadata records, against the SHACL shapes of their profile | F3, G3.3 | Conforms, or which constraints fail |
 
 The result is a report per recommendation: found and valid, found but not valid, not found, or not
 applicable. A person is still needed for what cannot be seen from outside, such as whether a contract is
@@ -980,6 +1065,12 @@ and an automatic check.
 
 ## 12. The making of these guidelines
 
+- **Draft 0.5** (19 December 2026) rebuilds G3, the open data contracts, on the sections of ODCS v3.2.0
+  (Fundamentals, Schema, Data quality, Team, Support, SLA, Servers, AI context), as datacontract.com
+  builds a contract step by step: each section says what it states for a research object and which
+  earlier answers it reuses (the description of the service, the principles, Part B). G3 is cut to its
+  core: the former G3.3 (consumer first) is now part of the aim, G3.5 (community standards) part of
+  G3.2, G3.4 and G3.7 (testable, mappings) are together G3.3, and G3.6 (notifications) is G3.4.
 - **Draft 0.4** (15 December 2026) follows the working document after its second review round (15 December
   2026): bulk metadata exchange as Parquet in scope (section 1.4, A1), the OpenAIRE Guidelines for
   publications taken over (F3), SKG-IF and Crossref named (F3), and A1 built on the CDIF basis. After the
@@ -1002,10 +1093,10 @@ and an automatic check.
 - **Draft 0.3** (11 December 2026) added the registered well-known addresses, Event Notifications in
   Value-Adding Networks and Linked Data Notifications, the Solid Protocol, RSL and ARD, and the automatic
   checks of section 9, so that adopting these open standards becomes a checkable step; and the comparison
-  with TF-2026 (section 1.6), with G2.6, G3.4, G3.7, G4.6 and G4.7 as its consequences.
+  with TF-2026 (section 1.6), with G2.6, G3.4, G3.7 (since draft 0.5: G3.3), G4.6 and G4.7 as its consequences.
 - **AI assistance.** In line with TF-2026's proposal for a minimal disclosure (§3.2): the text was drafted
   with Claude (Anthropic) from the sources named in each section; the sources and links were checked by
-  fetching them; the working group has not yet reviewed drafts 0.3 and 0.4.
+  fetching them; the working group has not yet reviewed drafts 0.3 to 0.5.
 
 ## 13. Open questions for the working group
 
@@ -1013,7 +1104,7 @@ and an automatic check.
 2. Which link relation points from a tool to its partner tools (G1.4) and to its MCP server (G4.2)?
 3. Where do the SPII fields go in the EOSC service profile (G2), and do we propose an extension?
 4. Do we propose a data contract per inbox to the editors of Event Notifications, for their section on
-   describing LDN targets (G3.6)?
+   describing LDN targets (G3.4)?
 5. Is agent access (G4) part of version 0.5, and how do infrastructures balance openness and control over
    AI bots: through the API catalogue, ARD, RSL, or all three?
 6. Which checks can 3B run automatically (section 9), which need a person, and does 3B build on the EOSC
