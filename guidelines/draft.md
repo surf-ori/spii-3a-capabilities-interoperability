@@ -643,8 +643,8 @@ can check.
   *Check:* the contract parses and validates against the JSON Schema of ODCS v3.2.0.
   *Effort:* ① (a YAML file).
 - **G3.2 Contents: the sections of ODCS (critical).** The contract fills in the core sections of ODCS
-  and, where it can, the recommended ones. For a research object, each section states the following, and
-  reuses what you described before:
+  and, where it can, the recommended ones. For a research object, the table says what each section
+  states, and which of the things you described before it reuses.
 
   | ODCS section | Level | What the contract states | Reuses |
   |---|---|---|---|
@@ -830,7 +830,7 @@ can check.
 
   *What to do:* fill in the core sections (Fundamentals with the terms of use, Schema, Team, Support,
   Servers and the SPII custom properties), and where you can the recommended ones (Data quality, SLA, AI
-  context). Reuse what you described before: the table says where. *Check:* the core sections are present
+  context). Reuse what you described before: the table says where (in the SPII assessment tool, each section's choice says it). *Check:* the core sections are present
   (checked automatically). *Effort:* ① to ② (a YAML file, from what you already have).
 - **G3.3 Testable (important).** The values in the contract can be checked by a machine, so that every
   delivery can be tested: the schema states the allowed values of the FAIR fields, and the quality rules
