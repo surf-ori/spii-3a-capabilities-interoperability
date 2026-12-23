@@ -119,6 +119,14 @@ neighbours.
   Science infrastructures; this route is included under A1. Further agreements on bulk exchange (updates,
   deletions, versioned snapshots, and table formats such as Apache Iceberg) are a topic for a later
   version.
+- **The content of research objects:** the structure and full text of a publication itself (its sections,
+  figures, equations, code and references) are out of scope in this version, as are the formats of data.
+  For the full text of publications, [JATS](https://jats.nlm.nih.gov/) (ANSI/NISO Z39.96) is the
+  established standard, and MECA (a NISO Recommended Practice) packages a manuscript for the hand-over
+  between submission systems, preprint servers and production; the Open Exchange Architecture
+  ([OXA](https://www.oxa.dev/)) is an emerging, web-native successor for modular, computational documents.
+  Where a tool hands over a manuscript, its data contract names the format (G3.2). See *Modular research
+  objects* at the end of Part B.
 - **Kind of interoperability:** technical, syntactic and semantic. Legal and organisational
   interoperability follow in later versions.
 
@@ -450,7 +458,10 @@ resource. They are combined here because they are closely intertwined.*
 - **Useful:** detailed provenance (PROV-O); contributor roles with CRediT (see also the ReSA task force
   on research software authorship and contribution).
 - *Notes:* provenance and attribution show where a resource comes from and who contributed, which is
-  needed for trust and credit. RO-Crate also captures provenance.
+  needed for trust and credit. RO-Crate also captures provenance. A RAiD record (ISO 23527:2022) links a
+  research activity to its people (ORCID), organisations (ROR), funding and outputs (DOIs), with a version
+  history: a small graph around a project, in which each output keeps its own identifier. SURF is the RAiD
+  Registration Agency for Europe.
 - **Check:** relation types from the DataCite vocabulary are present where versions or sources exist;
   contributor roles, if given, are CRediT IRIs.
 - **Effort:** ② or ④.
@@ -459,6 +470,37 @@ resource. They are combined here because they are closely intertwined.*
   you record contributor roles, use the CRediT IRIs.
 - *Sources:* [RAiD](https://www.raid.org) · [DataCite 4.7](https://datacite-metadata-schema.readthedocs.io/en/4.7/) ·
   [PROV-O](https://www.w3.org/TR/prov-o/) · [CRediT](https://credit.niso.org/) · [RO-Crate](https://www.researchobject.org/ro-crate/)
+
+### Modular research objects (to watch)
+
+Research is moving from the article as a sealed container to modules that can each be cited, checked,
+reused and credited, and to graphs that connect them. The VIT^L framework of the NASEM Roundtable on
+Aligning Incentives for Open Scholarship (Avissar-Whiting et al., 2026, open for comment) calls this
+*research assembly*, and names the standards such a system needs: specifications for packaging (OXA) and
+for linking records and their relationships (MIRA); PIDs for people, organisations, outputs and reviews;
+metadata that supports versions and review; notifications between systems (COAR Notify); and open indexes
+(OpenAlex). Most of these are already in these guidelines: the PIDs (F1), versions and relations (IR4),
+packaging with RO-Crate (F3) and notifications (A1, G3.4).
+
+- **OXA, the Open Exchange Architecture** (Cockett et al., 2026), describes the inside of a scientific
+  document as a tree of typed, addressable JSON nodes, so that a figure, a dataset or a notebook in an
+  article can be referenced and reused on its own. It is an exchange format between authoring tools
+  (MyST, Quarto, Stencila, Jupyter) and publishing (JATS). Stewarded by the Continuous Science
+  Foundation through an open RFC process; the schema is at an early version (0.2.1, CC0). Its first
+  large implementation translated the bioRxiv and medRxiv archive (over 500,000 preprint versions) for
+  openRxiv; eLife Pathways and Stencila are implementing it. An OXA document can be packaged in an
+  RO-Crate (F3).
+- **MIRA, Modular Interoperable Research Attribution**, represents research as a graph of signed,
+  citable records: questions, claims, evidence, studies, protocols and requests. It is in early
+  development, used in a small number of life-science labs. Nanopublications follow the same idea for
+  machine-readable assertions with their provenance.
+- **RAiD** (IR4) is already a small graph of this kind, around a research activity: the project with its
+  people, organisations, funding and outputs, each with its own PID. SURF is the RAiD Registration
+  Agency for Europe, which makes RAiD the step that Dutch infrastructures can take now.
+
+These guidelines do not yet require any of them (see the open questions, section 13). A tool that hands
+over manuscripts names JATS or OXA in its data contract (G3.2); a repository that holds the outputs of a
+project records its RAiD (IR4).
 
 ---
 
@@ -671,7 +713,9 @@ can check.
   for a DOI or an ORCID, `relationships` for links between objects. Where a community standard exists, the
   contract points to it instead of describing it again: OpenAPI for an endpoint, ODRL for conditions that
   go beyond a licence (IR3), the RDA DMP Common Standard for machine-actionable DMPs, RO-Crate for
-  packaging, DataCite relation types for relations.
+  packaging, DataCite relation types for relations. Where the exchange is a manuscript or the full text of
+  a publication, the schema is its document format: JATS, the established standard, or the emerging OXA
+  (*Modular research objects*, end of Part B).
 
   *The servers: the endpoint and the protocol.* Each route of A1 is a server, with its endpoint URL as
   `location` and the environment (`production`, `test`). ODCS has server types for an `api` and for
@@ -1065,6 +1109,10 @@ and an automatic check.
 
 ## 12. The making of these guidelines
 
+- **Modular research objects** (23 December 2026): after the VIT^L framework (December 2026) and the OXA
+  paper (October 2026), the scope names the content of publications (JATS, MECA, OXA), the end of Part B
+  describes modular research objects to watch (OXA, MIRA, nanopublications, RAiD), G3.2 names the document
+  format of a manuscript exchange, and section 13 asks whether SPII takes a position.
 - **Draft 0.5** (19 December 2026) rebuilds G3, the open data contracts, on the sections of ODCS v3.2.0
   (Fundamentals, Schema, Data quality, Team, Support, SLA, Servers, AI context), as datacontract.com
   builds a contract step by step: each section says what it states for a research object and which
@@ -1117,17 +1165,27 @@ and an automatic check.
 9. Do we publish the SPII vocabularies in a Semantic Artefact Catalogue, and which one (an OntoPortal
    instance, the TIB Terminology Service), and register them in FAIRsharing?
 10. Which Dutch catalogue registers the services (G2.5), and who maintains the guidelines?
+11. Does SPII take a position on modular research objects (end of Part B): JATS and MECA for the hand-over
+    of manuscripts, OXA as it matures, MIRA and nanopublications for claims, and RAiD, which SURF offers as
+    the Registration Agency for Europe, as the graph around a research activity? Do the research
+    resources of section 1.4 grow to include them?
 
 ## References
 
 - *Agentic Resource Discovery* (ARD), specification. https://agenticresourcediscovery.org/spec/
 - A2A Protocol Working Group (Linux Foundation). *Agent2Agent (A2A) Protocol Specification*, version 1.0.0.
   https://a2a-protocol.org/latest/specification/
+- Avissar-Whiting, M., Corker, K. S., et al. (2026). *The VIT^L Research Framework: How a new way of sharing
+  research can make science easier to check and build on.* Convergence. https://doi.org/10.62329/rdxj2446 ·
+  https://www.convergescience.org/reports/vital-framework
 - Bey, T. (2026). *Open Science components in the Netherlands digital research ecosystem* (Version 0.1)
   [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.20509749
 - Bitol (LF AI & Data). *Open Data Contract Standard* (ODCS), v3.2.0. https://github.com/bitol-io/open-data-contract-standard
 - CODATA. *Cross-Domain Interoperability Framework* (CDIF), version 1.1.
   https://cross-domain-interoperability-framework.github.io/cdifbook/
+- Cockett, R., Bentley, N., Granados, M., et al. (2026). *OXA: An Open Exchange Architecture for Modular
+  and Composable Scientific Content.* Proceedings of the SciPy Conference. https://doi.org/10.25080/ejwp2755 ·
+  https://www.oxa.dev/
 - COAR. *COAR Notify*. https://coar-notify.net · *COAR Vocabularies*. https://vocabularies.coar-repositories.org/
 - DURF project. *Data governance for a federated repository ecosystem* (draft).
   https://durf-project.github.io/durf-data-mesh-architecture/
@@ -1155,6 +1213,9 @@ and an automatic check.
   Zenodo. https://doi.org/10.5281/zenodo.23494460
 - Model Context Protocol. *Specification*. https://modelcontextprotocol.io/specification · *MCP Registry*.
   https://github.com/modelcontextprotocol/registry
+- MIRA. *Modular Interoperable Research Attribution*. https://www.mira.science/
+- NISO. *JATS: Journal Article Tag Suite*, version 1.4 (ANSI/NISO Z39.96-2024). https://jats.nlm.nih.gov/
+- NISO. *Manuscript Exchange Common Approach* (MECA), NISO Recommended Practice (2023).
 - NISO. *ResourceSync Framework Specification* (ANSI/NISO Z39.99-2017).
   https://www.openarchives.org/rs/1.1/resourcesync
 - OpenID Foundation. *OpenID Connect Discovery 1.0 incorporating errata set 2* (final, 15 December 2023).
@@ -1175,6 +1236,7 @@ and an automatic check.
 - RFC 9727, *api-catalog: A Well-Known URI and Link Relation to Help Discovery of APIs*.
   https://www.rfc-editor.org/rfc/rfc9727
 - RFC 9728, *OAuth 2.0 Protected Resource Metadata*. https://www.rfc-editor.org/rfc/rfc9728
+- RAiD. *Research Activity Identifier* (ISO 23527:2022). https://www.raid.org
 - RO-Crate. https://www.researchobject.org/ro-crate/
 - FAIR-IMPACT. *Metadata for Ontology Description* (MOD). https://fair-impact.github.io/MOD/index-en.html
 - FAIRsharing. https://fairsharing.org/ · OntoPortal. https://ontoportal.org/ · TIB Terminology Service.
